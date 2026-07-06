@@ -1,0 +1,63 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Luggage Bookings Report</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}"><i class="fa fa-home"></i> <span>Home</span></a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">Luggage Bookings Report</span>
+</h2>
+{% endblock %}
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="white_shd full margin_bottom_30">
+        <div class="full graph_head">
+            <h2>Luggage Bookings Report</h2>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="alert alert-success text-center">
+                    <h3 class="mb-0">Total Fare Collected: <strong>₹{{ total_fare|floatformat:2 }}</strong></h3>
+                </div>
+
+                {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>User Name</th>
+                                <th>Pickup</th>
+                                <th>Drop</th>
+                                <th>Fare</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in bookings %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ b.user_name }}</td>
+                                <td>{{ b.pickup_city }}</td>
+                                <td>{{ b.drop_city }}</td>
+                                <td>₹{{ b.fare|floatformat:2 }}</td>
+                                <td>{{ b.created_at|date:"d-m-Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">No bookings found.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

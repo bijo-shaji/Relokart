@@ -1,0 +1,194 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - Display Booking Details</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}">
+        <i class="fa fa-home"></i>
+        <span>Home</span>
+    </a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">
+        <i class="fa fa-user"></i>
+        <span>View Luggage Booking Transaction Details</span>
+    </span>
+</h2>
+{% endblock %}
+
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="row column1">
+        <div class="white_shd full margin_bottom_30">
+
+            <div class="full graph_head">
+
+                {% if request.user.is_authenticated %}
+                <!-- Report button -->
+                <a href="{% url 'adminpanel:booking_report' %}" class="btn btn-info control-btn mr-2" title="Generate Report">
+                    <i class="fa fa-file-alt"></i> Report
+                </a>
+
+                <!-- Fix Tracking IDs -->
+                <form action="{% url 'adminpanel:fix_booking_tracking_ids' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-warning control-btn mr-2" type="submit" title="Fix Tracking IDs">
+                        <i class="fa fa-wrench"></i> Fix Tracking ID
+                    </button>
+                </form>
+
+                <button type="button" class="btn btn-info control-btn" id="toggle-controls-btn">Show controls</button>
+                {% endif %}
+
+                <div class="heading1 margin_0 d-flex justify-content-between align-sellers-center">
+                    <h2>Process Luggage Bookings</h2>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+
+                    {% if booking %}
+
+                    <div class="table-responsive pt-3">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr class="text-nowrap">
+                                    <th class="text-muted control-buttons d-none">Delete</th>
+                                    <!-- <th class="text-danger">Status</th> -->
+                                    <th>No</th>
+
+                                    <th>User's Name</th>
+                                    <th>Username</th>
+
+                                    <!-- <th>User's Email</th> -->
+                                    <!-- <th>User's Contact</th> -->
+
+                                    <th>Pickup</th>
+                                    <th>Drop</th>
+
+                                    <!-- <th>Quantity</th> -->
+                                    <!-- <th>Weight</th> -->
+                                    <th>Fare</th>
+
+                                    <!-- <th>Payment ID</th> -->
+                                    <th>Tracking ID</th>
+
+                                    <th>Created At</th>
+
+                                    <th>Picked</th>
+                                    <th>On Way</th>
+                                    <th>Delivered</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for bk in booking %}
+                                <tr>
+                                    <!-- Delete Button (hidden until Show controls clicked) -->
+                                    <td class="control-buttons d-none">
+                                        <form action="{% url 'adminpanel:delete_booking' bk.id %}" method="POST"
+                                            onsubmit="return confirm('Permanently delete {{ bk.tracking_id }}?')">
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+
+
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>{{ bk.user_name }}</td>
+                                    <td>{{ bk.username }}</td>
+
+                                    <!-- <td>{{ bk.user_email }}</td> -->
+                                    <!-- <td>{{ bk.user_contact }}</td> -->
+
+                                    <td>{{ bk.pickup_city }}</td>
+                                    <td>{{ bk.drop_city }}</td>
+
+                                    <!-- <td>{{ bk.quantity }}</td> -->
+                                    <!-- <td>{{ bk.weight }}</td> -->
+
+                                    <td>
+                                        <span class="item__price">₹{{ bk.fare|floatformat }}</span>
+                                        <span class="badge badge-success">Paid</span>
+                                    </td>
+
+                                    <!-- <td>{{ bk.payment_id }}</td> -->
+                                    <td>{{ bk.tracking_id }}</td>
+
+                                    <td>{{ bk.created_at|date:"d-m-Y" }}</td>
+
+                                    <td>
+                                        <form action="{% url 'adminpanel:luggage_picked' bk.id %}" method="POST">
+                                            {% csrf_token %}
+
+                                            {% if bk.luggage_picked %}
+                                            <button class="btn btn-success" type="submit">
+                                                <i class="fa fa-check"></i>
+                                            </button>
+                                            {% else %}
+                                            <button class="btn btn-danger" type="submit">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+
+                                    <td>
+                                        <form action="{% url 'adminpanel:luggage_on_the_way' bk.id %}" method="POST">
+                                            {% csrf_token %}
+
+                                            {% if bk.luggage_on_the_way %}
+                                            <button class="btn btn-success" type="submit">
+                                                <i class="fa fa-check"></i>
+                                            </button>
+                                            {% else %}
+                                            <button class="btn btn-danger" type="submit">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+
+                                    <td>
+                                        <form action="{% url 'adminpanel:luggage_delivered' bk.id %}" method="POST">
+                                            {% csrf_token %}
+
+                                            {% if bk.luggage_delivered %}
+                                            <button class="btn btn-success" type="submit">
+                                                <i class="fa fa-check"></i>
+                                            </button>
+                                            {% else %}
+                                            <button class="btn btn-danger" type="submit">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% else %}
+                    <div class="alert alert-info">No Data found.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

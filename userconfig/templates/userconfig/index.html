@@ -1,0 +1,248 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>userconfig-Home</title>
+{% endblock %}
+
+{% block content %}
+
+<!-- quick booking block -->
+<section class="quick-book-block" id="book-now">
+    <div class="container">
+        <!-- <h2>Book Now</h2> -->
+
+        <div class="booking-input">
+            <form action="{% url 'userconfig:rooms' %}" method="get">
+
+                <div class="input-group">
+                    <input type="text" name="location" placeholder="Enter Location" value="{{ search_info.location }}">
+                </div>
+
+                <div class="input-group">
+                    <input type="date" name="checkin" id="checkin" onfocus="removePlaceholder(this)"
+                        onblur="addPlaceholder(this)">
+                </div>
+
+                <div class="input-group">
+                    <input type="date" name="checkout" id="checkout" onfocus="removePlaceholder(this)"
+                        onblur="addPlaceholder(this)">
+                </div>
+
+                <div class="input-group">
+                </div>
+
+                <div class="input-group">
+                    <button type="submit">SEARCH NOW</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('section#book-now form');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+        const loc = form.querySelector('input[name="location"]')?.value.trim();
+        const ci = form.querySelector('input[name="checkin"]')?.value.trim();
+        const co = form.querySelector('input[name="checkout"]')?.value.trim();
+        if (!loc || !ci || !co) {
+            e.preventDefault();
+            // Use SweetAlert2 if available, otherwise fallback to alert
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Please fill all fields',
+                    text: 'Please enter location, check-in and check-out dates before searching.'
+                });
+            } else {
+                alert('Please fill all fields: location, check-in and check-out.');
+            }
+            return false;
+        }
+    });
+});
+</script>
+
+<!--gallery block--->
+<section class="gallery-block gallery-front">
+    <div class="container room-container">
+        <h3 class="margin-bottom-4 bold-text">Most Booked by Travellers like you</h3>
+
+        <!-- Room cards -->
+        <div id="accommodation-list">
+
+            {% if accommodations %}
+            <div class="accom-grid">
+                {% for accommodation in accommodations %}
+                <div class="accom-box">
+                    <!-- Image -->
+                    <div class="accom-photo">
+                        <a href="{% url 'userconfig:roomfiltered' room_name=accommodation.name %}">
+                            <img src="{{ accommodation.image_1.url }}" alt="{{ accommodation.name }}">
+                        </a>
+
+                        {% if accommodation.rooms %}
+                        <p class="accom-floating">{{ accommodation.rooms }} rooms available</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Info -->
+                    <div class="accom-info">
+                        <div class="accom-meta">
+                            {% if accommodation.category %}
+                            <span class="accom-category">{{ accommodation.category }}</span>
+                            {% endif %}
+
+                            {% if accommodation.location %}
+                            <span class="accom-location">
+                                <i class="fa fa-map-marker"></i> {{ accommodation.location }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Title + Right side price -->
+                        <div class="accom-header">
+                            <h3 class="accom-title">{{ accommodation.name }}</h3>
+                            <div class="accom-right">
+                                {% if accommodation.rating %}
+                                <span class="accom-rating">★ {{ accommodation.rating }}/5</span>
+                                {% endif %}
+                                <p class="accom-price">₹{{ accommodation.rent }}/night</p>
+
+                                <a href="{% url 'userconfig:roomfiltered' room_name=accommodation.name %}"
+                                    class="accom-btn">
+                                    <span>Book Now</span>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% endif %}
+
+            <div class="load-btn text-center mt-3">
+                <button id="loadMoreBtn">Load More</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--service block--->
+<section class="service-block">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 col-sm-3 col-xs-6 width-50">
+                <div class="service-details text-center">
+                    <div class="service-image">
+                        <img alt="image" class="img-responsive" src="{% static 'userconfig/images/icons/wifi.png' %}">
+                    </div>
+                    <h4><a>free wifi</a></h4>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-3 col-xs-6 width-50">
+                <div class="service-details text-center">
+                    <div class="service-image">
+                        <img alt="image" class="img-responsive" src="{% static 'userconfig/images/icons/key.png' %}">
+                    </div>
+                    <h4><a>room service</a></h4>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-3 col-xs-6 mt-25">
+                <div class="service-details text-center">
+                    <div class="service-image">
+                        <img alt="image" class="img-responsive" src="{% static 'userconfig/images/icons/car.png' %}">
+                    </div>
+                    <h4><a>free parking</a></h4>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-3 col-xs-6 mt-25">
+                <div class="service-details text-center">
+                    <div class="service-image">
+                        <img alt="image" class="img-responsive" src="{% static 'userconfig/images/icons/user.png' %}">
+                    </div>
+                    <h4><a>customer support</a></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-----blog slider----->
+<section class="blog-block-slider">
+    <div class="blog-block-slider-fix-image">
+        <div id="myCarousel2" class="carousel slide" data-ride="carousel">
+            <div class="container">
+
+                <ol class="carousel-indicators">
+                    <li data-target="#myCarousel2" data-slide-to="0" class="active"></li>
+                    <li data-target="#myCarousel2" data-slide-to="1"></li>
+                    <li data-target="#myCarousel2" data-slide-to="2"></li>
+                </ol>
+                <div class="carousel-inner" role="listbox">
+                    <div class="item active">
+                        <div class="blog-box">
+                            <p>"Our family loved the warm hospitality and spotless rooms. The location was perfect
+                                for exploring the local markets, and the staff went out of their way to make our stay
+                                comfortable. Highly recommended for a relaxing getaway in Kochi."</p>
+                        </div>
+                        <div class="blog-view-box">
+                            <div class="media">
+                                <div class="media-left">
+                                    <img src="{% static 'userconfig/images/client1.png' %}" class="media-object" alt="Walter Hucko">
+                                </div>
+                                <div class="media-body">
+                                    <h3 class="media-heading blog-title">Walter Hucko</h3>
+                                    <h5 class="blog-rev">Satisfied Customer</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item">
+                        <div class="blog-box">
+                            <p>"The breakfast was fantastic and the staff helped us arrange a local tour. The rooms
+                                were spacious, and check-in was smooth. We'll definitely come back on our next trip."</p>
+                        </div>
+                        <div class="blog-view-box">
+                            <div class="media">
+                                <div class="media-left">
+                                    <img src="{% static 'userconfig/images/client2.png' %}" class="media-object" alt="Jules Boutin">
+                                </div>
+                                <div class="media-body">
+                                    <h3 class="media-heading blog-title">Jules Boutin</h3>
+                                    <h5 class="blog-rev">Satisfied Customer</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item">
+                        <div class="blog-box">
+                            <p>"A delightful stay — clean rooms, courteous staff, and easy access to the waterfront.
+                                The decor is charming and the service felt personal. A perfect spot to unwind."</p>
+                        </div>
+                        <div class="blog-view-box">
+                            <div class="media">
+                                <div class="media-left">
+                                    <img src="{% static 'userconfig/images/client3.png' %}" class="media-object" alt="Attilio Marzi">
+                                </div>
+                                <div class="media-body">
+                                    <h3 class="media-heading blog-title">Attilio Marzi</h3>
+                                    <h5 class="blog-rev">Satisfied Customer</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+</section>
+
+{% endblock %}

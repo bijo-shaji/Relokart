@@ -1,0 +1,74 @@
+/* Admin custom styles: equal-height tiles, responsive grid, profile images */
+
+/* Grid wrapper for dashboard tiles */
+.dashboard-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* Each tile container - responsive 4 columns -> 3 -> 2 -> 1 */
+.dashboard-grid .dashboard-tile {
+  flex: 1 1 calc(25% - 20px);
+  box-sizing: border-box;
+  max-width: calc(25% - 20px);
+  display: flex;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-grid .dashboard-tile {
+    flex: 1 1 calc(33.333% - 20px);
+    max-width: calc(33.333% - 20px);
+  }
+}
+
+@media (max-width: 900px) {
+  .dashboard-grid .dashboard-tile {
+    flex: 1 1 calc(50% - 20px);
+    max-width: calc(50% - 20px);
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-grid .dashboard-tile {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+}
+
+/* Ensure the internal card fills the tile and content is spaced */
+.dashboard-tile .card,
+.dashboard-tile .full,
+.dashboard-tile .tile-box,
+.dashboard-tile .counter_section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 220px;
+}
+
+/* Profile image styling used in sidebar and topbar */
+.admin-profile-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-block;
+}
+
+.topbar .user_profile_dd img.admin-profile-img {
+  width: 40px;
+  height: 40px;
+}
+
+/* Small visual fixes for the dropdown area */
+.user_profile_dd .name_user {
+  margin-left: 8px;
+}
+
+/* If image fails to load, hide broken icon (some browsers show alt as fallback visually) */
+img[alt="#"], img[alt="#"] {
+  /* no-op - keep accessible alt but ensure sizing */
+}

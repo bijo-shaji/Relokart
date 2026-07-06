@@ -1,0 +1,288 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>{{ shopping.name }}</title>
+{% endblock %}
+
+{% block content %}
+<div class="product-container">
+
+    <!-- Left: Thumbnails -->
+    <div class="thumbnail-list">
+        <div class="thumb-wrap">
+            <img src="{{ shopping.image_1.url }}" alt="{{ shopping.name }}" class="thumbnail" data-src="{{ shopping.image_1.url }}">
+        </div>
+        {% if shopping.image_2 %}
+        <div class="thumb-wrap">
+            <img src="{{ shopping.image_2.url }}" alt="{{ shopping.name }}" class="thumbnail" data-src="{{ shopping.image_2.url }}">
+        </div>
+        {% endif %}
+        {% if shopping.image_3 %}
+        <div class="thumb-wrap">
+            <img src="{{ shopping.image_3.url }}" alt="{{ shopping.name }}" class="thumbnail" data-src="{{ shopping.image_3.url }}">
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Center: Main Image -->
+    <div class="main-image">
+        <img src="{{ shopping.image_1.url }}" alt="{{ shopping.name }}" id="mainDisplay">
+    </div>
+
+    <!-- Right: Details -->
+    <div class="product-details">
+        <div class="tag-row">
+            <span class="tag"> <i class="fa fa-tag"></i>&nbsp;{{ shopping.category }}</span>
+            {% if current_user %}
+            <span class="tag muted"> <i class="fa fa-map-marker"></i>&nbsp;Deliver to: {{ current_user.pincode }}</span>
+            {% endif %}
+        </div>
+
+        <h1 class="product-title">{{ shopping.name }}</h1>
+
+        <div class="badges">
+            <span class="badge rating">★{{ shopping.rating }}/5</span>
+            {% if shopping.items_left > 0 %}
+            <span class="badge stock">{{ shopping.items_left }} items in stock</span>
+            {% else %}
+            <span class="badge out">Out of stock</span>
+            {% endif %}
+        </div>
+
+        <div class="price-block">
+            <div class="price">₹{{ shopping.price }}/unit</div>
+        </div>
+
+        {% if not request.session.is_logged_in %}
+        <div class="delivery-address__check">
+            <span class="icon">⚠️</span>
+            <p>User not verified. Please Login.</p>
+        </div>
+        {% elif not current_user.address %}
+        <div class="delivery-address__check">
+            <span class="icon">⚠️</span>
+            <p>No delivery address provided. Please update your profile.</p>
+        </div>
+        {% endif %}
+
+        <form id="shoppingForm" action="{% url 'userconfig:process_shopping_order' shopping.name %}" method="POST">
+            {% csrf_token %}
+
+            {% if shopping.items_left > 0 %}
+            <label class="qty-label">SELECT QUANTITY (MAX: {{ shopping.items_left }})</label>
+            <input type="number" id="quantity" name="quantity" class="qty-input" min="1" max="{{ shopping.items_left }}" value="1">
+
+            <div class="total-box">Total Payable: ₹<span id="calculated_total">{{ shopping.price }}</span></div>
+
+            <input type="hidden" name="unit_price" id="unit_price_input" value="{{ shopping.price }}">
+            <input type="hidden" name="total_price" id="total_price_input" value="{{ shopping.price }}">
+            <input type="hidden" name="product_name" value="{{ shopping.name }}">
+
+            {% if current_user %}
+            <input type="hidden" value="{{ current_user.name }}" name="user_name">
+            <input type="hidden" value="{{ current_user.username }}" name="username">
+            <input type="hidden" value="{{ current_user.email }}" name="user_email">
+            <input type="hidden" value="{{ current_user.phone }}" name="user_contact">
+            <input type="hidden" value="{{ current_user.address }}" name="user_address">
+
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button type="submit" class="book-btn">BOOK NOW &amp; PAY</button>
+
+                <!-- EMI textual link -->
+                <a href="#" id="toggle-emi-link" style="color:#0b6b3a;font-weight:600;text-decoration:underline;">EMI option available</a>
+            </div>
+
+            {% else %}
+            <a href="{% url 'userconfig:login' %}?next={{ request.path }}" class="book-btn" style="display:inline-block;text-align:center;">LOG IN TO BOOK</a>
+            {% endif %}
+
+            {% else %}
+            <p class="text-danger">This item is currently out of stock.</p>
+            {% endif %}
+        </form>
+
+        <!-- EMI simulation panel (client-side only, demo) -->
+        <div id="emi-panel" style="display:none;margin-top:18px;">
+            <div style="background:#f7fbf7;border:1px solid #e6f4ea;padding:16px;border-radius:6px;">
+                <h4 style="margin-top:0">EMI Simulation (Demo)</h4>
+
+                <div style="display:flex;gap:12px;flex-wrap:wrap">
+                    <div style="flex:1;min-width:160px">
+                        <label>Tenure (months)</label>
+                        <select id="emi-tenure" class="form-control">
+                            <option value="3">3</option>
+                            <option value="6">6</option>
+                            <option value="9">9</option>
+                            <option value="12">12</option>
+                        </select>
+                    </div>
+
+                    <div style="flex:1;min-width:160px">
+                        <label>Annual interest rate (%)</label>
+                        <input id="emi-rate" class="form-control" value="12.0" />
+                    </div>
+
+                    <div style="flex:1;min-width:160px">
+                        <label>Cardholder name (demo)</label>
+                        <input id="emi-card-name" class="form-control" placeholder="Name on card" />
+                    </div>
+
+                    <div style="flex:1;min-width:120px">
+                        <label>Card last 4 (demo)</label>
+                        <input id="emi-card-last4" class="form-control" maxlength="4" placeholder="1234" />
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+                    <button id="emi-simulate" class="btn btn-primary">Simulate EMI</button>
+                    <button id="emi-hide" class="btn btn-link" style="color:#666">Close</button>
+                </div>
+
+                <div id="emi-result" style="margin-top:12px;display:none">
+                    <div class="total-box" style="background:#f0f7ff;color:#0b467a">Monthly EMI: <strong>₹<span id="emi-monthly">0.00</span></strong></div>
+                    <p style="margin-top:8px">Total Payable: ₹<span id="emi-total">0.00</span> — Total Interest: ₹<span id="emi-interest">0.00</span></p>
+
+                    <div style="max-height:220px;overflow:auto;margin-top:8px">
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>Month</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead>
+                            <tbody id="emi-schedule-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if shopping.description %}
+        <p class="product-desc">{{ shopping.description }}</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    // Thumbnail click swaps main image
+    document.querySelectorAll('.thumbnail').forEach(function(img){
+        img.addEventListener('click', function(){
+            var src = this.getAttribute('data-src') || this.src;
+            document.getElementById('mainDisplay').src = src;
+        });
+    });
+
+    // Quantity calculation
+    const quantityInput = document.getElementById('quantity');
+    const unitPrice = parseFloat(document.getElementById('unit_price_input')?.value) || 0;
+    const totalDisplay = document.getElementById('calculated_total');
+    const totalPriceInput = document.getElementById('total_price_input');
+
+    function updateCalculation(){
+        let q = parseInt(quantityInput?.value) || 1;
+        const max = parseInt(quantityInput?.max) || 1;
+        if(q < 1) q = 1;
+        if(q > max) q = max;
+        if(quantityInput) quantityInput.value = q;
+        const total = (unitPrice * q).toFixed(2);
+        if(totalDisplay) totalDisplay.textContent = total;
+        if(totalPriceInput) totalPriceInput.value = total;
+    }
+    if(quantityInput) {
+        quantityInput.addEventListener('input', updateCalculation);
+        updateCalculation();
+    }
+});
+</script>
+
+<script>
+// EMI simulation client-side
+function roundToTwo(v){ return Math.round((v + Number.EPSILON) * 100) / 100; }
+
+document.getElementById('toggle-emi-link')?.addEventListener('click', function(e){
+    e.preventDefault();
+    document.getElementById('emi-panel').style.display = 'block';
+});
+
+document.getElementById('emi-hide')?.addEventListener('click', function(e){
+    e.preventDefault();
+    document.getElementById('emi-panel').style.display = 'none';
+});
+
+document.getElementById('emi-simulate')?.addEventListener('click', function(e){
+    e.preventDefault();
+    const price = parseFloat(document.getElementById('unit_price_input')?.value) || 0;
+    const months = parseInt(document.getElementById('emi-tenure')?.value) || 3;
+    const annualRate = parseFloat(document.getElementById('emi-rate')?.value) || 12.0;
+
+    const monthlyRate = (annualRate / 12) / 100;
+    let emi = 0;
+    if(monthlyRate === 0){
+        emi = price / months;
+    } else {
+        const onePlusRn = Math.pow(1 + monthlyRate, months);
+        emi = price * monthlyRate * onePlusRn / (onePlusRn - 1);
+    }
+    emi = roundToTwo(emi);
+    const totalPayable = roundToTwo(emi * months);
+    const totalInterest = roundToTwo(totalPayable - price);
+
+    document.getElementById('emi-monthly').textContent = emi.toFixed(2);
+    document.getElementById('emi-total').textContent = totalPayable.toFixed(2);
+    document.getElementById('emi-interest').textContent = totalInterest.toFixed(2);
+
+    // build schedule
+    const tbody = document.getElementById('emi-schedule-body');
+    tbody.innerHTML = '';
+    let balance = price;
+    for(let m=1; m<=months; m++){
+        const interestComp = roundToTwo(balance * monthlyRate);
+        let principalComp = roundToTwo(emi - interestComp);
+        if(principalComp > balance) principalComp = balance;
+        balance = roundToTwo(balance - principalComp);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${m}</td><td>₹${emi.toFixed(2)}</td><td>₹${principalComp.toFixed(2)}</td><td>₹${interestComp.toFixed(2)}</td><td>₹${balance.toFixed(2)}</td>`;
+        tbody.appendChild(tr);
+    }
+
+    document.getElementById('emi-result').style.display = 'block';
+});
+</script>
+
+<style>
+/* Main container */
+.product-container{display:flex;align-items:flex-start;gap:30px;padding:30px;box-sizing:border-box}
+
+/* Thumbnails */
+.thumbnail-list{flex:0 0 90px;display:flex;flex-direction:column;gap:18px}
+.thumb-wrap{background:#fff;border-radius:8px;padding:10px;border:1px solid #f0f0f0}
+.thumbnail{width:70px;height:70px;object-fit:cover;border-radius:6px;cursor:pointer}
+
+/* Main Image */
+.main-image{flex:0 0 55%;display:flex;align-items:center;justify-content:center}
+.main-image img{max-width:100%;max-height:520px;border-radius:6px}
+
+/* Details */
+.product-details{flex:0 0 35%;padding-top:6px}
+.tag-row{display:flex;gap:12px;margin-bottom:12px}
+.tag{background:#000;color:#fff;padding:8px 12px;border-radius:6px}
+.tag.muted{background:#ddd;color:#333}
+.product-title{font-size:2rem;margin:6px 0 12px}
+.badges{display:flex;gap:10px;margin-bottom:12px}
+.badge{padding:6px 10px;border-radius:6px;background:#fdebd0;color:#7a4d00}
+.badge.stock{background:#e6f9f0;color:#0a7a48}
+
+.price-block .price{font-size:2rem;font-weight:700;margin-bottom:14px}
+.qty-label{font-size:0.9rem;color:#333;margin-bottom:6px}
+.qty-input{width:100%;padding:14px;border:1px solid #eee;border-radius:6px;margin-bottom:16px}
+.total-box{background:#e8f6ea;padding:18px;border-radius:6px;color:#0b6b3a;text-align:center;margin-bottom:18px}
+.book-btn{background:#ff3d61;color:#fff;padding:12px 20px;border-radius:8px;border:none;font-weight:600;cursor:pointer}
+.product-desc{margin-top:18px;color:#444}
+
+@media (max-width: 1024px){
+    .product-container{flex-direction:column}
+    .thumbnail-list{flex-direction:row;order:1}
+    .main-image{order:2;width:100%}
+    .product-details{order:3;width:100%}
+}
+</style>
+{% endblock %}

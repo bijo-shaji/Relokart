@@ -1,0 +1,49 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - About Us</title>
+{% endblock %}
+
+{% block content %}
+
+<section class="about-head-wrapper">
+    <div class="inner-wrapper">
+        <h1>About us</h1>
+    </div>
+</section>
+<div class="clearfix"></div>
+
+<section class="about-block">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-md-5 about-left">
+                <div id="logo">
+                    <a href="{% url 'userconfig:index' %}"><span>relo</span>kart</a>
+                </div>
+            </div>
+
+            <div class="col-md-7 about-right" style="font-size: 1.1em;">
+                <p>
+                    Welcome to Relokart. Our mission is simple: to make your relocation experience seamless and
+                    stress-free. We understand that moving can be challenging, which is why we offer comprehensive
+                    services, including accommodation bookings, luggage transport, and a reliable shopping platform 
+                    for all your immediate needs.
+                </p>
+                <p>
+                    We leverage smart technology to ensure transparent pricing and real-time tracking for every 
+                    service you book. Our dedicated team is committed to providing personalized support, ensuring every
+                    detail of your move is handled with care and efficiency. From your first click to the moment you settle 
+                    in, we're here to guide you. 
+                </p>
+                <p>
+                    Trust Relokart to be your partner in settling into your new life with ease and confidence.
+                </p>
+            </div>
+        </div>
+        <div class="clearfix"> </div>
+    </div>
+</section>
+
+{% endblock %}

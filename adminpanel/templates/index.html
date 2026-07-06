@@ -1,0 +1,637 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+<title>relokart-admin</title>
+{% endblock %}
+
+{% block content %}
+<div class="full_container">
+    <div class="inner_container">
+
+        <!-- Sidebar  -->
+        <nav id="sidebar">
+            <div class="sidebar_blog_1">
+                <div class="sidebar-header">
+                    <div class="logo_section">
+                        <a href="{% url 'adminpanel:index' %}">
+                            <img class="logo_icon" src="{% static 'images/logo/logo_1.jpg' %}" alt="logo_icon">
+                        </a>
+                    </div>
+                </div>
+
+                <div class="sidebar_user_info">
+                    <div class="icon_setting"></div>
+                    <div class="user_profle_side">
+                        <div class="user_img">
+                            {% comment %} Prefer a visible, sized profile image. Use onerror to fall back to a default. {% endcomment %}
+                            {% if request.user.is_authenticated %}
+                            <img class="img-responsive admin-profile-img" src="{% static 'images/layout_img/admin.webp' %}" alt="profile"
+                                 onerror="this.onerror=null;this.src='{% static 'images/layout_img/nouser.jpg' %}';">
+                            {% else %}
+                            <img class="img-responsive admin-profile-img" src="{% static 'images/layout_img/nouser.jpg' %}" alt="no-user">
+                            {% endif %}
+                        </div>
+                        <div class="user_info">
+                            {% if request.user.is_authenticated %}
+                            <h6>Welcome, {{ request.user.username }}</h6>
+                            {% else %}
+                            <h6>Guest User</h6>
+                            {% endif %}
+                            <p><span class="online_animation"></span> Online</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar_blog_2">
+                <h4>General</h4>
+                <ul class="list-unstyled components">
+                    <li>
+                        <a href="#accommodation" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                            <i class="fa fa-hotel"></i>
+                            <span>Accommodation</span>
+                        </a>
+
+                        <ul class="collapse list-unstyled" id="accommodation">
+                            <li>
+                                <a href="{% url 'adminpanel:add_accommodation' %}">
+                                    <span>Add Accommodation</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'adminpanel:view_accommodation' %}">
+                                    <span>View Accommodation</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        <a href="#shopping" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                            <i class="fa fa-shopping-cart"></i>
+                            <span>Shopping</span>
+                        </a>
+                        <ul class="collapse list-unstyled" id="shopping">
+                            <li>
+                                <a href="{% url 'adminpanel:add_shopping' %}">
+                                    <span>Add Shopping</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'adminpanel:view_shopping' %}">
+                                    <span>View Shopping</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- <li><a href="price.html"><i class="fa fa-briefcase blue1_color"></i> <span>Pricing Tables</span></a></li> -->
+
+                    <!-- <li><a href="contact.html"><i class="fa fa-paper-plane red_color"></i> <span>Contact</span></a></li> -->
+
+                    <li class="active">
+                        <a href="#seller" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                            <i class="fa fa-user"></i>
+                            <span>Seller?</span>
+                        </a>
+                        <ul class="collapse list-unstyled" id="seller">
+                            <li>
+                                <a href="{% url 'adminpanel:view_seller' %}">
+                                    <span>View Seller</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'adminpanel:view_user' %}">
+                                    <span>View User</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="active">
+                        <a href="#transactions" data-toggle="collapse" aria-expanded="false" class="dropdown-toggle">
+                            <i class="fa fa-cash-register"></i>
+                            <span>Transactions</span>
+                        </a>
+                        <ul class="collapse list-unstyled" id="transactions">
+                            <li>
+                                <a href="{% url 'adminpanel:view_room_bookings' %}">
+                                    <span>View Room Bookings</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'adminpanel:view_booking' %}">
+                                    <span>View Luggage Bookings</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'adminpanel:view_user_shopping' %}">
+                                    <span>View User Shoppings</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    {% comment %} <li>
+                        <a href="{% static 'docs/relokart_report.pdf' %}" target="_blank">
+                            <i class="fa-regular fa-file green_color"></i>
+                            <span class="green_color">Documentation</span>
+                        </a>
+                    </li> {% endcomment %}
+                </ul>
+            </div>
+        </nav>
+        <!-- end sidebar -->
+
+        <!-- right content -->
+        <div id="content">
+            <!-- topbar -->
+            <div class="topbar">
+                <nav class="navbar navbar-expand-lg navbar-light">
+                    <div class="full">
+                        <button type="button" id="sidebarCollapse" class="sidebar_toggle">
+                            <i class="fa fa-bars"></i>
+                        </button>
+
+                        <div class="logo_section">
+                            <a href="{% url 'adminpanel:index' %}">
+                                <img class="img-responsive" src="{% static 'images/logo/logo_inverse_nobg1.png' %}"
+                                    alt="#">
+                            </a>
+                        </div>
+                        <div class="right_topbar">
+                            <div class="icon_info">
+                                <!-- <ul>
+                                    <li>
+                                        <a href="#">
+                                            <i class="fa fa-bell-o"></i><span class="badge">2</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#">
+                                            <i class="fa fa-question-circle"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#">
+                                            <i class="fa fa-envelope-o"></i><span class="badge">3</span>
+                                        </a>
+                                    </li>
+                                </ul> -->
+
+                                {% comment %} include admin custom styles for equal tiles and images {% endcomment %}
+                                <link rel="stylesheet" href="{% static 'adminpanel/css/admin_custom.css' %}">
+
+                                <ul class="user_profile_dd">
+
+                                    <li>
+                                        {% if request.user.is_authenticated %}
+                                        <a class="dropdown-toggle" data-toggle="dropdown">
+                                            <img src="{% static 'images/layout_img/admin.webp' %}"
+                                                class="admin-profile-img" alt="profile" onerror="this.onerror=null;this.src='{% static 'images/layout_img/nouser.jpg' %}'">
+
+                                            <span class="name_user">{{ request.user.username }}</span>
+                                        </a>
+                                        {% else %}
+                                        <a class="dropdown-toggle" data-toggle="dropdown">
+                                            <img src="{% static 'images/layout_img/nouser.jpg' %}"
+                                                class="admin-profile-img" alt="no-user">
+
+                                            <span class="name_user">Guest User</span>
+                                        </a>
+                                        {% endif %}
+
+
+                                        <div class="dropdown-menu">
+
+                                            {% if request.user.is_authenticated %}
+                                            <a class="dropdown-item" href="{% url 'userconfig:logout' %}"
+                                                onclick="return confirmLogout();">
+
+                                                <span>Log Out</span>
+                                                <i class="fa fa-sign-out"></i>
+                                            </a>
+                                            {% else %}
+                                            <a class="dropdown-item" href="{% url 'userconfig:login' %}">
+                                                <span>Login</span>
+                                                <i class="fa fa-sign-in"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+            <!-- end topbar -->
+
+                <style>
+                    /* Make dashboard tiles equal height and better arranged */
+                    .full .row .col-md-3, .full .row .col-md-6 {
+                        display: flex;
+                        align-items: stretch;
+                    }
+
+                    .full .card, .full .tile-box {
+                        width: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: space-between;
+                        min-height: 220px; /* consistent tile height */
+                    }
+
+                    .admin-profile-img {
+                        width: 64px;
+                        height: 64px;
+                        border-radius: 50%;
+                        object-fit: cover;
+                    }
+                </style>
+
+            <!-- dashboard inner -->
+            <div class="midde_cont">
+                <div class="container-fluid">
+                    <div class="row column_title">
+                        <div class="col-md-12">
+                            <div class="page_title">
+                                {% block header_content %}
+                                <h2 class="header_content">
+                                    <a href="{% url 'adminpanel:index' %}">
+                                        <i class="fa fa-home"></i>
+                                        <span>Home</span>
+                                    </a>
+                                </h2>
+                                {% endblock %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% block page_content %}
+
+                    <!-- <div class="row column1">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full counter_section margin_bottom_30">
+                                <div class="couter_icon">
+                                    <div>
+                                        <i class="fa fa-user yellow_color"></i>
+                                    </div>
+                                </div>
+                                <div class="counter_no">
+                                    <div>
+                                        <p class="total_no">2500</p>
+                                        {% if request.user.is_authenticated %}
+                                        <p class="head_couter">Welcome {{ request.user.username }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full counter_section margin_bottom_30">
+                                <div class="couter_icon">
+                                    <div>
+                                        <i class="fa fa-clock-o blue1_color"></i>
+                                    </div>
+                                </div>
+                                <div class="counter_no">
+                                    <div>
+                                        <p class="total_no">123.50</p>
+                                        <p class="head_couter">Average Time</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full counter_section margin_bottom_30">
+                                <div class="couter_icon">
+                                    <div>
+                                        <i class="fa fa-cloud-download green_color"></i>
+                                    </div>
+                                </div>
+                                <div class="counter_no">
+                                    <div>
+                                        <p class="total_no">1,805</p>
+                                        <p class="head_couter">Collections</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full counter_section margin_bottom_30">
+                                <div class="couter_icon">
+                                    <div>
+                                        <i class="fa fa-comments-o red_color"></i>
+                                    </div>
+                                </div>
+                                <div class="counter_no">
+                                    <div>
+                                        <p class="total_no">54</p>
+                                        <p class="head_couter">Comments</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <!-- Row 1 -->
+                    <div class="row column1 social_media_section">
+
+                        <!-- Accommodation -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full socile_icons fb margin_bottom_30">
+
+                                <div class="social_icon">
+                                    <i class="fa fa-hotel"></i>
+                                    <span>Accommodation</span>
+                                </div>
+
+                                <div class="social_cont">
+                                    <ul>
+                                        <li>
+                                            <a href="{% url 'adminpanel:add_accommodation' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-plus-circle"></i></strong>
+                                                </span>
+                                                <span>Add</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="{% url 'adminpanel:view_accommodation' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-eye"></i></strong>
+                                                </span>
+                                                <span>View</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!--  -->
+
+                        <!-- Shopping -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full socile_icons tw margin_bottom_30">
+
+                                <div class="social_icon">
+                                    <i class="fa fa-shopping-cart"></i>
+                                    <span>Shopping</span>
+                                </div>
+
+                                <div class="social_cont">
+                                    <ul>
+                                        <li>
+                                            <a href="{% url 'adminpanel:add_shopping' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-plus-circle"></i></strong>
+                                                </span>
+                                                <span>Add</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="{% url 'adminpanel:view_shopping' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-eye"></i></strong>
+                                                </span>
+                                                <span>View</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!--  -->
+
+                        <!-- Sellers -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full socile_icons in margin_bottom_30">
+
+                                <div class="social_icon">
+                                    <i class="fa fa-user"></i>
+                                    <br>
+                                    <span>Sellers</span>
+                                </div>
+
+                                <div class="social_cont center-action">
+                                    <ul>
+                                        <li>
+                                            <a href="{% url 'adminpanel:view_seller' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-eye"></i></strong>
+                                                </span>
+                                                <span>VIEW</span>
+                                            </a>
+                                        </li>
+
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!--  -->
+
+                        <!-- users  -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full socile_icons tw margin_bottom_30">
+
+                                <div class="social_icon">
+                                    <i class="fa fa-user"></i>
+                                    <br>
+                                    <span>Users</span>
+                                </div>
+
+                                <div class="social_cont center-action">
+                                    <ul>
+                                        <li>
+                                            <a href="{% url 'adminpanel:view_user' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-eye"></i></strong>
+                                                </span>
+                                                <span>View</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!--  -->
+
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="row column1 social_media_section">
+
+                        <!-- Room Bookings -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full socile_icons fb margin_bottom_30">
+
+                                <div class="social_icon">
+                                    <img class="img-responsive" src="/static/images/logo/logo_inverse_nobg1.png"
+                                        alt="#">
+                                    <span>Room Booking </span>
+                                </div>
+
+                                <div class="social_cont center-action">
+                                    <ul>
+                                        <li>
+                                            <a href="{% url 'adminpanel:view_room_bookings' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-eye"></i></strong>
+                                                </span>
+                                                <span>View</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!--  -->
+
+                        <!-- user Shopping -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full socile_icons tw margin_bottom_30">
+
+                                <div class="social_icon">
+                                    <img class="img-responsive" src="/static/images/logo/logo_inverse_nobg1.png"
+                                        alt="#">
+                                    <span>User Shopping</span>
+                                </div>
+
+                                <div class="social_cont center-action">
+                                    <ul>
+                                        <li>
+                                            <a href="{% url 'adminpanel:view_user_shopping' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-eye"></i></strong>
+                                                </span>
+                                                <span>View</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!--  -->
+
+                        <!-- Luggage -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="full socile_icons in margin_bottom_30">
+
+                                <div class="social_icon">
+                                    <img class="img-responsive" src="/static/images/logo/logo_inverse_nobg1.png"
+                                        alt="#">
+                                    <span>Luggage Bookings</span>
+                                </div>
+
+                                <div class="social_cont center-action">
+                                    <ul>
+                                        <li>
+                                            <a href="{% url 'adminpanel:view_booking' %}">
+                                                <span>
+                                                    <strong><i class="fa fa-eye"></i></strong>
+                                                </span>
+                                                <span>VIEW</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                            </div>
+                        </div>
+                        <!--  -->
+
+                        <!-- users  -->
+                        {% comment %} <div class="col-md-6 col-lg-3">
+                            <div class="full socile_icons tw margin_bottom_30">
+
+                                <div class="social_icon">
+                                    <img class="img-responsive" src="/static/images/logo/logo_inverse_nobg1.png"
+                                        alt="#">
+                                    <span>Documentation</span>
+                                </div>
+
+                                <div class="social_cont center-action">
+                                    <ul>
+                                        <li>
+                                            <a href="{% static 'docs/relokart_report.pdf' %}" target="_blank">
+                                                <span>
+                                                    <strong><i class="fa fa-eye"></i></strong>
+                                                </span>
+                                                <span>View</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <!--  --> {% endcomment %}
+
+                    </div>
+
+
+                    {% endblock %}
+                </div>
+
+                <!-- footer -->
+                <div class="container-fluid">
+                    <div class="footer">
+                        <p>Copyright © 2025 Designed by Relokart. All rights reserved.<br><br>
+                            <a href="https://themewagon.com/"></a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <!-- end dashboard inner -->
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmLogout() {
+        return confirm("Are you sure you want to log out?");
+    }
+</script>
+
+<script>
+    // Ensure control-buttons are hidden by default and toggle reliably
+    document.addEventListener('DOMContentLoaded', function () {
+        var toggleBtn = document.getElementById('toggle-controls-btn');
+        var controls = document.querySelectorAll('.control-buttons');
+
+        // Hide all control buttons by default (defensive: some templates might not have d-none)
+        controls.forEach(function (c) {
+            if (!c.classList.contains('d-none')) {
+                c.classList.add('d-none');
+            }
+        });
+
+        // Attach click handler only to the toggle element so other clicks aren't interpreted as toggles
+        if (toggleBtn) {
+            // Initialize text
+            try { toggleBtn.textContent = 'Show controls'; } catch (e) {}
+
+            toggleBtn.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                // Determine current state by checking first control element (if any)
+                var anyHidden = Array.from(controls).some(function (c) {
+                    return c.classList.contains('d-none');
+                });
+
+                if (anyHidden) {
+                    // Show all controls
+                    controls.forEach(function (c) { c.classList.remove('d-none'); });
+                    try { toggleBtn.textContent = 'Hide controls'; } catch (e) {}
+                } else {
+                    // Hide all controls
+                    controls.forEach(function (c) { c.classList.add('d-none'); });
+                    try { toggleBtn.textContent = 'Show controls'; } catch (e) {}
+                }
+            });
+        }
+    });
+</script>
+
+{% endblock %}

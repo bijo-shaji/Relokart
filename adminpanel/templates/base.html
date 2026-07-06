@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+
+{% load static %}
+
+<html lang="en">
+
+<head>
+    <!-- basic -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <!-- mobile metas -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="initial-scale=1, maximum-scale=1">
+
+    {% block title %}
+    <title></title>
+    {% endblock %}
+
+    <!-- site metas -->
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <!-- site icon -->
+    <link rel="icon" href="{% static 'images/fevicon.png" type="image/png' %}">
+
+    <!-- bootstrap css -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}" />
+
+    <!-- font-awesome css -->
+    <!-- v4.6.3 -->
+    <!-- <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}"> -->
+
+    <!-- site css -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- responsive css -->
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+
+    <!-- select bootstrap -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap-select.css' %}">
+
+    <!-- scrollbar css -->
+    <link rel="stylesheet" href="{% static 'css/perfect-scrollbar.css' %}">
+
+    <!-- custom css -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard dashboard_1">
+
+    <!-- ✅ contents on child templates -->
+    {% block content %}{% endblock %}
+
+    <!-- jQuery -->
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/popper.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.min.js' %}"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    {% if messages %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            //{% for message in messages %}
+            Swal.fire({
+                icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
+                title: "{{ message|escapejs }}",
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK'
+            });
+            //{% endfor %}
+        });
+    </script>
+    {% endif %}
+
+    <!-- wow animation -->
+    <script src="{% static 'js/animate.js' %}"></script>
+
+    <!-- select country -->
+    <script src="{% static 'js/bootstrap-select.js' %}"></script>
+
+    <!-- owl carousel -->
+    <script src="{% static 'js/owl.carousel.js' %}"></script>
+
+    <!-- chart js -->
+    <script src="{% static 'js/Chart.min.js' %}"></script>
+    <script src="{% static 'js/Chart.bundle.min.js' %}"></script>
+    <script src="{% static 'js/utils.js' %}"></script>
+    <script src="{% static 'js/analyser.js' %}"></script>
+
+    <!-- nice scrollbar -->
+    <script src="{% static 'js/perfect-scrollbar.min.js' %}"></script>
+    <script>
+        var ps = new PerfectScrollbar('#sidebar');
+    </script>
+
+    <!-- custom js -->
+    <script src="{% static 'js/chart_custom_style1.js' %}"></script>
+    <script src="{% static 'js/custom.js' %}"></script>
+
+    <!-- hide-buttons custom.js -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Toggle control buttons
+            const toggleBtn = document.getElementById("toggle-controls-btn");
+            const controlCells = document.querySelectorAll(".control-buttons");
+            let isVisible = false;
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    isVisible = !isVisible;
+
+                    controlCells.forEach(cell => {
+                        cell.classList.toggle("d-none", !isVisible);
+                    });
+
+                    toggleBtn.textContent = isVisible ? "Hide controls" : "Show controls";
+                });
+            }
+
+            // Set max date for manufacturing input
+            const mfdInput = document.getElementById("manufacturing_date");
+            if (mfdInput) {
+                const today = new Date().toISOString().split("T")[0];
+                mfdInput.max = today;
+            }
+        });
+    </script>
+
+    <!-- ✅ Custom script block for child templates -->
+    {% block scripts %}{% endblock %}
+
+</body>
+
+</html>

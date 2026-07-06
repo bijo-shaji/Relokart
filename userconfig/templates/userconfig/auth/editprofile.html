@@ -1,0 +1,299 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>relokart-edit-profile</title>
+{% endblock %}
+
+
+{% block content %}
+<div class="row column1">
+    <div class="col-md-2"></div>
+
+    <div class="profile_shd col-md-8">
+        <div class="full margin_bottom_30 profile1">
+
+            <div class="full price_table padding_infor_info">
+                <div class="row">
+
+                    {% if request.session.is_logged_in %}
+                    <div class="full graph_head d-flex justify-content-between align-items-center">
+                        <div class="heading1 margin_0">
+                            <h2 class="profile_orders_heading">My User Profile</h2>
+                        </div>
+
+                        <div class="button-group">
+                            <form action="{% url 'userconfig:logout' %}" method="post">
+                                {% csrf_token %}
+                                <button class="btn btn-logout">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- edit user profile section -->
+                    <div class="user-profile-card">
+
+                        <div class="profile-header">
+                            <div class="inner-profile">
+
+                                {% if get_username.profilepic %}
+                                <img src="{{ get_username.profilepic.url }}" alt="Profile Photo">
+                                {% endif %}
+
+                                <div class="profile-details">
+                                    <h2>{{ get_username.name }}</h2>
+
+                                    <p><i class="fa fa-envelope"></i> {{ get_username.email }}</p>
+
+                                    {% if get_username.phone %}
+                                    <p><i class="fa fa-phone"></i> {{ get_username.phone }}</p>
+                                    {% endif %}
+
+                                    {% if request.session.is_user and request.session.is_seller %}
+                                    <p><i class="fa fa-check-circle"></i> Certified Seller</p>
+                                    {% else %}
+                                    <p><i class="fa fa-check-circle"></i> Regular User</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <style>
+
+                        </style>
+
+                        {% if request.session.is_user %}
+                        <div class="seller-form-container">
+                            <!-- <h2>Seller Registration</h2> -->
+
+                            <form action="{% url 'userconfig:edit_profile' get_username=request.session.username %}"
+                                method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+
+                                <div class="seller-form-row">
+                                    <div class="seller-form-group">
+                                        <label>Full Name</label>
+                                        <input type="text" name="fullname" value="{{ get_username.name }}" required>
+                                    </div>
+
+                                    <div class="seller-form-group">
+                                        <label>Username</label>
+                                        <input type="text" name="username" value="{{ get_username.username }}" required>
+                                    </div>
+
+                                    <div class="seller-form-group">
+                                        <label>Email</label>
+                                        <input type="email" name="email" value="{{ get_username.email }}" required>
+                                    </div>
+                                </div>
+
+                                <div class="seller-form-row">
+                                    <div class="seller-form-group">
+                                        <label>Phone Number</label>
+                                        <input type="tel" name="phone" value="{{ get_username.phone }}" maxlength="10">
+                                    </div>
+
+                                    <div class="seller-form-group">
+                                        <label>ZIP/PIN Code</label>
+                                        <input type="text" name="pincode" pattern="[0-9]{6}" maxlength="6"
+                                            inputmode="numeric" value="{{ get_username.pincode }}"
+                                            placeholder="Enter 6-digit ZIP/PIN code">
+                                    </div>
+
+                                    <div class="seller-form-group">
+                                        <label>Profile Picture</label>
+                                        <input type="file" name="profilepic" accept="image/*">
+                                    </div>
+                                </div>
+
+                                <div class="seller-form-row">
+                                    <div class="seller-form-group">
+                                        <label>Password</label>
+                                        <input type="password" name="password">
+                                    </div>
+
+                                    <div class="seller-form-group">
+                                        <label>Confirm Password</label>
+                                        <input type="password" name="confirmpassword">
+                                    </div>
+                                </div>
+
+                                <div class="seller">
+                                    <div class="seller-form-group">
+                                        <label>Address</label>
+                                        <textarea name="address" rows="3">{{ get_username.address }}</textarea>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="seller-submit-btn">Submit</button>
+                            </form>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2"></div>
+    </div>
+</div>
+
+<style>
+    /* General Styles */
+    .profile_orders_container {
+        padding: 20px 20px 50px;
+        margin: 0 auto;
+        max-width: 1200px;
+        border-bottom: 1px solid #f0caca;
+    }
+
+    .profile_orders_heading {
+        font-size: 2rem;
+        font-weight: bold;
+        text-align: center;
+        margin: 10px 0;
+        color: #333;
+    }
+
+    /* Orders Grid */
+    .profile_orders_grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        padding-top: 20px;
+        border-radius: 6px;
+    }
+
+    .profile_order_item {
+        background-color: #f9f9f9;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: box-shadow 0.3s ease;
+    }
+
+    .profile_order_item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .profile_order_photo img {
+        width: 100%;
+        border-radius: 8px;
+        max-height: 200px;
+        object-fit: cover;
+    }
+
+    .profile_order_info {
+        margin: 15px 0;
+        padding-top: 10px;
+    }
+
+    .profile_order_main {
+        font-size: 1.8rem;
+        color: #333;
+        padding: 5px 0;
+    }
+
+    .profile_order_main span {
+        font-style: italic;
+    }
+
+    .profile_order_title {
+        font-size: 1.5rem;
+        color: #333;
+        padding: 5px 0;
+    }
+
+    .profile_order_payment {
+        color: #ff4157;
+    }
+
+    .profile_order_date,
+    .profile_order_total {
+        font-size: 1.4rem;
+        color: #333;
+        font-weight: 600;
+        padding: 5px 0;
+    }
+
+    .profile_order_status {
+        font-size: 1.3rem;
+        font-weight: bold;
+        padding: 5px 0;
+    }
+
+    .profile_order_status_active {
+        color: green;
+    }
+
+    .profile_order_status_pending {
+        color: orange;
+    }
+
+    .profile_order_status_shipped {
+        color: blue;
+    }
+
+    .profile_order_empty {
+        font-size: 1.7rem;
+        color: #a94442;
+        font-style: italic;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 1024px) {
+        .profile_orders_grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .profile_orders_grid {
+            grid-template-columns: 1fr;
+            margin: 0 10px;
+        }
+
+        .profile_order_item {
+            padding: 10px;
+        }
+
+        .profile_order_photo img {
+            max-height: 150px;
+        }
+
+        .profile_order_title {
+            font-size: 1.2rem;
+        }
+    }
+
+    /* Optional: scale down on very small screens */
+    @media (max-width: 400px) {
+        .inner-profile {
+            display: flex;
+            flex-direction: column;
+            /* stack image and details */
+            align-items: center;
+            /* center align */
+            gap: 12px;
+            text-align: center;
+        }
+
+        .inner-profile img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            max-width: 100%;
+        }
+
+        .profile-details {
+            margin-right: 20px;
+        }
+    }
+</style>
+
+
+{% endblock %}

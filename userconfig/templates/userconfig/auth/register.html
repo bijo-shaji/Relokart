@@ -1,0 +1,53 @@
+{% extends 'userconfig/auth/auth.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - Login</title>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="login-card">
+
+        <!-- Logo -->
+        <div class="login-logo">
+            <img src="{% static 'userconfig/images/relokart/logo_nobg.png' %}" alt="Relokart Logo">
+        </div>
+
+        <!-- Form -->
+        <form method="POST" action="{% url 'userconfig:register' %}" class="login-form">
+            {% csrf_token %}
+
+            <div class="login-group">
+                <label for="name" class="login-label">Name</label>
+                <input type="text" name="name" id="name" placeholder="Enter your name" required>
+            </div>
+
+            <div class="login-group">
+                <label for="email" class="login-label">Email</label>
+                <input type="email" name="email" id="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="login-group">
+                <label for="username" class="login-label">Username</label>
+                <input type="text" name="username" id="username" placeholder="Choose a username" required>
+            </div>
+
+            <div class="login-group">
+                <label for="password" class="login-label">Password</label>
+                <input type="password" name="password" id="password" placeholder="Enter your password" required>
+            </div>
+
+            <div class="login-links">
+                <a href="{% url 'userconfig:login' %}"  class="login-alt">Already a User? Login Now</a>
+            </div>
+
+            <div class="login-submit">
+                <button type="submit" class="login-btn">Register</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

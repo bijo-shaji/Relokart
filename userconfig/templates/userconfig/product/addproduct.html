@@ -1,0 +1,166 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>Add Your Product</title>
+{% endblock %}
+
+{% block content %}
+{% if request.session.is_logged_in %}
+<div class="shop image-head-wrapper" style="height: 100px;">
+    <div class="inner-wrapper">
+        <h1>Add Products</h1>
+    </div>
+</div>
+
+{% if request.session.is_seller %}
+<div class="custom-container" style="flex-direction: column; width: 90%; max-width: 1200px; margin: 0 auto;">
+
+    <div class="custom-right-input" style="width: 100%; max-width: 900px; margin: 20px auto 0 auto;">
+        <div class="input-panel">
+            <h3>Enter Product Details</h3>
+
+            <form action="{% url 'userconfig:save_product' get_username=request.session.username %}" method="post"
+                enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="input-grid">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <textarea name="name" id="name" placeholder="Enter product name" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <input type="text" id="category" name="category" placeholder="Enter category">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="items_left">Items Left</label>
+                        <input type="number" id="items_left" name="items_left" placeholder="Enter stock left">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Price (₹)</label>
+                        <input type="number" id="price" name="price" min="0" step="1" placeholder="Enter price">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="caption">Caption</label>
+                        <input type="text" id="caption" name="caption" placeholder="Short caption">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image1">Image File 1</label>
+                        <input type="file" id="image1" name="image_1" accept="image/*">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image2">Image File 2</label>
+                        <input type="file" id="image2" name="image_2" accept="image/*">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image3">Image File 3</label>
+                        <input type="file" id="image3" name="image_3" accept="image/*">
+                    </div>
+
+                    <div class="form-group full-span">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" placeholder="Enter description"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-check-user">
+                    <input type="hidden" name="get_username" value="{{ request.session.username }}">
+                    <input type="hidden" name="get_user_role" value="seller">
+                    </div>
+                <div class="form-group__submit">
+                    <button type="submit">Submit Product Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="messages-container" style="width: 100%; max-width: 900px; margin: 20px auto 10px auto;">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    
+    <div class="custom-product-list-table" style="width: 100%; max-width: 900px; margin: 20px auto;">
+        <h3 style="margin-bottom: 20px;">Your Current Product Listings</h3>
+
+        {% if product_list %}
+        <table class="table table-striped table-bordered">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Price (₹)</th>
+                    <th>Stock Left</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in product_list %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.category }}</td>
+                    <td>₹{{ product.price }}</td>
+                    <td>{{ product.items_left }}</td>
+                    <td>
+                        {% if product.is_active %}
+                            <span style="color: green; font-weight: bold;">Product Approved</span>
+                        {% else %}
+                            <span style="color: orange; font-weight: bold;">Pending Admin Approval</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'userconfig:edit_product' get_username=product.get_username id=product.id %}"
+                            class="btn btn-sm btn-info">
+                            <i class="fa fa-pencil"></i> Edit
+                        </a>
+                        <a href="{% url 'userconfig:disable_product' get_username=product.get_username id=product.id %}"
+                            class="btn btn-sm btn-danger"
+                            onclick="return confirm('Do you want to disable {{ product.name }}? This will unapprove and deactivate it.')">
+                            <i class="fa fa-ban"></i> Disable
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="text-center mt-4">
+             <a href="{% url 'userconfig:seller_sales_report' get_username=request.session.username %}" class="btn btn-primary btn-lg">Generate Sales Report (Total Bill)</a>
+        </div>
+
+        {% else %}
+            <div class="alert alert-info">You have no products listed. Use the form above to submit your first product!</div>
+        {% endif %}
+    </div>
+
+
+    </div>
+
+{% endif %}
+{% endif %}
+
+<<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const manufacturingDate = document.getElementById('mfd_date');
+        const expiryDate = document.getElementById('exp_date');
+        const today = new Date().toISOString().split('T')[0];
+
+        manufacturingDate.max = today;
+        expiryDate.min = today;
+
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - Display Shopping</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}">
+        <i class="fa fa-home"></i>
+        <span>Home</span>
+    </a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">
+        <i class="fa fa-cart-shopping"></i>
+        <span>Shopping</span>
+    </span>
+</h2>
+{% endblock %}
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="row column1">
+        <div class="white_shd full margin_bottom_30">
+
+            <div class="full graph_head">
+                <div class="heading1 margin_0 d-flex justify-content-between align-items-center">
+
+                    <div class="d-flex align-items-center">
+                        <h2>View Products</h2>
+
+                        <form action="" method="get" class="d-flex ml-3 mr-3">
+                            <input type="text" name="q" placeholder="Search.." class="form-control" value="{{ query|default:'' }}">
+                            <button type="submit" class="btn btn-primary ml-1">Search</button>
+                        </form>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        {% if request.user.is_authenticated %}
+                            <a href="{% url 'adminpanel:view_shopping_report' %}" class="btn btn-success mr-2" title="View Sales Breakdown">
+                                View Sales Report
+                            </a>
+                            <button class="btn btn-info control-btn" id="toggle-controls-btn">Show controls</button>
+                        {% else %}
+                            <button class="btn btn-info" disabled>Show controls</button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if not request.user.is_authenticated %}
+                    <div class="alert alert-danger mt-2 mb-0">
+                        <strong>Alert:</strong>
+                        <span>User not verified. Please <a href="{% url 'userconfig:login' %}">Login</a></span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    {% if items %}
+                        <div class="table-responsive pt-3">
+                            <table class="table table-bordered table-striped">
+                                <thead>
+                                    <tr class="text-nowrap">
+                                        <th class="text-muted control-buttons d-none">Edit</th>
+                                        <th class="text-muted control-buttons d-none">Delete</th>
+                                        <th>No</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th class="d-none">Price</th>
+                                        <th class="d-none">Rating</th>
+                                        <th class="d-none">Items Left</th>
+                                        <th>Caption</th>
+                                        <th>Image 1</th>
+                                        <th>Image 2</th>
+                                        <th>Image 3</th>
+                                        <th class="text-danger">Created by (Role)</th>
+                                        <th class="text-danger">Configuration</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for item in items %}
+                                        <tr>
+                                            {% if request.user.is_authenticated %}
+                                                <td class="control-buttons d-none">
+                                                    <a href="{% url 'adminpanel:edit_shopping' item.id %}" class="btn btn-sm btn-primary" title="Edit">
+                                                        <i class="fa fa-edit"></i>
+                                                    </a>
+                                                </td>
+                                            {% else %}
+                                                <td class="control-buttons d-none">
+                                                    <button class="btn btn-sm btn-primary" type="button" disabled>
+                                                        <i class="fa fa-edit"></i>
+                                                    </button>
+                                                </td>
+                                            {% endif %}
+
+                                            {% if request.user.is_authenticated %}
+                                                <td class="control-buttons d-none">
+                                                    <form action="{% url 'adminpanel:delete_shopping' item.id %}" method="POST"
+                                                          onsubmit="return confirm('Are you sure you want to permanently delete {{ item.name }}?')">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-danger" title="Delete">
+                                                            <i class="fa-solid fa-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            {% else %}
+                                                <td>
+                                                    <button type="button" class="btn btn-danger" disabled>
+                                                        <i class="fa-solid fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            {% endif %}
+
+                                            <td>{{ forloop.counter }}</td>
+                                            <td>{{ item.name }}</td>
+                                            <td>{{ item.category }}</td>
+
+                                            <td class="d-none">{{ item.price }}</td>
+                                            <td class="d-none">{{ item.rating }}</td>
+                                            <td class="d-none">{{ item.items_left }}</td>
+
+                                            <td>{{ item.caption }}</td>
+                                            <td class="d-none">₹{{ item.description }}</td>
+
+                                            <td>
+                                                {% if item.image_1 %}
+                                                    <a href="{{ item.image_1.url }}" target="_blank">
+                                                        <img src="{{ item.image_1.url }}" class="white_shd-img" alt="Image 1" width="60">
+                                                    </a>
+                                                {% else %}
+                                                    <span class="text-muted">No Image</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+                                                {% if item.image_2 %}
+                                                    <a href="{{ item.image_2.url }}" target="_blank">
+                                                        <img src="{{ item.image_2.url }}" class="white_shd-img" alt="Image 2" width="60">
+                                                    </a>
+                                                {% else %}
+                                                    <span class="text-muted">No Image</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>
+                                                {% if item.image_3 %}
+                                                    <a href="{{ item.image_3.url }}" target="_blank">
+                                                        <img src="{{ item.image_3.url }}" class="white_shd-img" alt="Image 3" width="60">
+                                                    </a>
+                                                {% else %}
+                                                    <span class="text-muted">No Image</span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td>{{ item.get_username }} ({{ item.get_user_role }})</td>
+
+                                            <td>
+                                                <div class="d-flex gap-2 align-items-center">
+                                                {% if request.user.is_authenticated %}
+                                                    {% comment %} <a href="{% url 'adminpanel:edit_shopping' item.id %}" class="btn btn-sm btn-primary" title="Edit">
+                                                        <i class="fa fa-edit"></i>
+                                                    </a> {% endcomment %}
+
+                                                    <form action="{% url 'adminpanel:shopping_status' item.id %}" method="POST"
+                                                          onsubmit="return confirm('Are you sure you want to change the status?')" style="display:inline-block;">
+                                                        {% csrf_token %}
+                                                        {% if item.is_active %}
+                                                            <button class="btn btn-success btn-sm" type="submit" title="Deactivate">
+                                                                <i class="fa fa-check"></i>
+                                                            </button>
+                                                        {% else %}
+                                                            <button class="btn btn-danger btn-sm" type="submit" title="Activate">
+                                                                <i class="fa fa-times"></i>
+                                                            </button>
+                                                        {% endif %}
+                                                    </form>
+                                                {% else %}
+                                                    <button class="btn btn-danger btn-sm" type="button" disabled>
+                                                        <i class="fa fa-times"></i>
+                                                    </button>
+                                                {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">No shopping items found.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

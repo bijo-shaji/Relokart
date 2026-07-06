@@ -1,0 +1,264 @@
+/*------------------------------------------------------------------
+    File Name: auth.css
+-------------------------------------------------------------------*/
+
+/** ADD YOUR AWESOME CODES HERE **/
+
+@import url('https://fonts.googleapis.com/css?family=Lato:400,700,900');
+
+* {
+    font-family: 'Lato', sans-serif; 
+}
+
+/* Wrapper */
+.login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f8f9fa, #ffeaf4);
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* Card */
+.login-card {
+    background: #fff;
+    padding: 28px;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    margin: 0 auto;
+}
+
+/* Logo */
+.login-logo img {
+    width: 200px;
+    max-width: 50%;
+    height: auto;
+    /* background-color: aqua; */
+}
+
+/* Form */
+.login-form {
+    text-align: left;
+}
+
+.login-group {
+    margin-bottom: 16px;
+}
+
+.login-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #222;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    box-sizing: border-box;
+    transition: border 0.3s, box-shadow 0.3s;
+}
+
+.login-form input:focus {
+    border-color: #ff4081;
+    box-shadow: 0 0 6px rgba(255, 64, 129, 0.3);
+    outline: none;
+}
+
+/* Links */
+.login-links {
+    margin: 10px 0;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.login-alt {
+    color: #ff4081;
+    text-decoration: none;
+}
+
+.login-alt:hover {
+    text-decoration: underline;
+}
+
+/* Button */
+.login-btn {
+    background: linear-gradient(45deg, #ff80ab, #ff4081);
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #fff;
+    width: 100%;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+}
+
+.login-btn:hover {
+    background: linear-gradient(45deg, #ff4081, #ff80ab);
+    transform: scale(1.03);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 20px;
+    }
+
+    .login-logo img {
+        width: 90px;
+    }
+
+    .login-form input {
+        font-size: 13px;
+        padding: 8px;
+    }
+
+    .login-btn {
+        font-size: 14px;
+        padding: 10px;
+    }
+}
+
+/* Outer wrapper */
+.fp-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f8f9fa, #ffeaf4);
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* Card */
+.fp-card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    width: 90%;
+    /* default width 90% of viewport */
+    max-width: 420px;
+    /* max width on larger screens */
+    text-align: center;
+    box-sizing: border-box;
+    margin: 0 auto;
+    /* center horizontally */
+}
+
+/* Logo */
+.fp-logo img {
+    width: 100px;
+    max-width: 40%;
+    height: auto;
+    margin-bottom: 15px;
+}
+
+/* Info */
+.fp-info {
+    font-size: clamp(13px, 3vw, 15px);
+    color: #ff4157;
+    margin-bottom: 20px;
+}
+
+/* Form */
+.fp-form {
+    text-align: left;
+}
+
+.fp-group {
+    margin-bottom: 16px;
+}
+
+.fp-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #222;
+}
+
+.fp-form input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    transition: border 0.3s, box-shadow 0.3s;
+    box-sizing: border-box;
+}
+
+.fp-form input:focus {
+    border-color: #ff4081;
+    box-shadow: 0 0 6px rgba(255, 64, 129, 0.3);
+    outline: none;
+}
+
+/* Links */
+.fp-links {
+    margin: 10px 0;
+}
+
+.fp-alt {
+    font-size: 14px;
+    color: #ff4081;
+    text-decoration: none;
+}
+
+.fp-alt:hover {
+    text-decoration: underline;
+}
+
+/* Button */
+.fp-btn {
+    background: linear-gradient(45deg, #ff80ab, #ff4081);
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    width: 100%;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+}
+
+.fp-btn:hover {
+    background: linear-gradient(45deg, #ff4081, #ff80ab);
+    transform: scale(1.02);
+}
+
+/* Responsive tweaks */
+@media (max-width: 480px) {
+    .fp-card {
+        padding: 15px;
+        border-radius: 12px;
+    }
+
+    .fp-logo img {
+        width: 70px;
+    }
+
+    .fp-info {
+        font-size: 13px;
+    }
+
+    .fp-btn {
+        font-size: 13px;
+        padding: 8px;
+    }
+}

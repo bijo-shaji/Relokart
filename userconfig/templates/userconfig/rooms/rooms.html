@@ -1,0 +1,350 @@
+{% extends 'userconfig/base.html' %}
+{% load custom_filters %}
+{% load static %}
+
+{% block title %}
+<title>userconfig - Rooms</title>
+{% endblock %}
+
+
+{% block content %}
+<div class="shop-container">
+    <!-- Product Display Area (filters removed) -->
+    <div class="shop-main">
+        <div class="shop-sort-bar">
+            <h3>Book your Dream at a glance</h3>
+
+            <div class="shop-search">
+                <form action="" method="get">
+                    <input type="text" name="q" placeholder="Search products...">
+                    <button type="submit"><i class="fa fa-search"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <div class="shop-product-grid">
+
+            {% for accommodation in accommodations %}
+            <div class="shop-product-card">
+
+                <a href="{% url 'userconfig:roomfiltered' room_name=accommodation.name %}" class="image-link">
+                    <img src="{{ accommodation.image_1.url }}" alt="{{ accommodation.name }}">
+                    <span class="image-location"><i class="fa fa-map-marker"></i> {{ accommodation.location }}</span>
+                </a>
+
+                <div class="shop-product-details">
+                    <div class="rating-badge">★ {{ accommodation.rating }}/5</div>
+
+                    {% if accommodation.category %}
+                    <div class="category__label">{{ accommodation.category }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="shop-product-name">
+                    <a href="#">{{ accommodation.name }}</a>
+                </div>
+
+                <div class="shop-product-details">
+                    <div class="shop-price">From ₹{{ accommodation.rent }}/day</div>
+                </div>
+
+                <div class="extra__line">
+                    <span>{{ accommodation.location }}</span>
+                </div>
+
+            </div>
+
+            {% empty %}
+            <p class="text-center text-muted">No results found for "<strong>{{ request.GET.q }}</strong>"</p>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ================= Base Layout ================= */
+    .shop-container {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        padding: 20px;
+    }
+
+    /* Sidebar removed: make main content full width */
+    .shop-main {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    /* ================= Search Bar Styles ================= */
+    .shop-filter-section.enhanced-price-filter {
+        margin-bottom: 20px;
+        border-radius: 6px;
+    }
+
+    .search-form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .search-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 14px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        border-color: #FF4157;
+        outline: none;
+    }
+
+    .search-label {
+        padding: 10px 15px;
+        background-color: #FF4157;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .search-label:hover {
+        background-color: #d63447;
+    }
+
+    .filter-dropdown {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 14px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .filter-dropdown:focus {
+        border-color: #FF4157;
+        outline: none;
+    }
+
+    /* ================= Product Grid ================= */
+    .shop-product-grid {
+        display: grid;
+        gap: 20px;
+    }
+
+    /* ================= Image & Location ================= */
+    .image-link {
+        position: relative;
+        display: inline-block;
+        overflow: hidden;
+    }
+
+    .image-link img {
+        width: 100%;
+        height: auto;
+        border-radius: 6px;
+        display: block;
+    }
+
+    .image-location {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        font-size: 1.3rem;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .image-location i {
+        color: #ffcc00;
+    }
+
+    .image-link:hover .image-location {
+        transform: translateY(-3px);
+        opacity: 0.9;
+    }
+
+    /* ================= Unified Shop Search ================= */
+    .shop-search {
+        width: 100%;
+    }
+
+    .shop-search form {
+        display: flex;
+        width: 100%;
+    }
+
+    .shop-search input {
+        flex: 1;
+        padding: 10px 15px;
+        font-size: 1.5rem;
+        border: 1px solid #ccc;
+        border-right: none;
+        border-radius: 6px 0 0 6px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .shop-search button {
+        padding: 10px 20px;
+        font-size: 1.5rem;
+        border: 2px solid #FF4157;
+        border-left: none;
+        border-radius: 0 6px 6px 0;
+        background-color: #FF4157;
+        color: white;
+        cursor: pointer;
+        transition: transform 0.2s ease, background-color 0.3s ease;
+    }
+
+    .shop-search button:hover {
+        background-color: #b02b3b;
+        border: 2px solid #b02b3b;
+        transform: scale(1.08);
+    }
+
+    /* ================= Responsive Adjustments ================= */
+    @media screen and (max-width: 1024px) {
+
+        /* Tablet: 2 columns in product grid */
+        .shop-product-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .shop-filter {
+            flex: 1 1 30%;
+            margin-right: 20px;
+        }
+
+        .shop-main {
+            flex: 1 1 65%;
+        }
+
+        .search-group {
+            flex-direction: row;
+            align-items: center;
+        }
+
+        .search-input {
+            width: 80%;
+        }
+
+        .search-label {
+            width: 18%;
+        }
+    }
+
+    @media screen and (max-width: 767px) {
+
+        /* Mobile: 1 column, stacked layout */
+        .shop-product-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .shop-container {
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        .shop-filter {
+            flex: 1 1 100%;
+            margin-right: 0;
+            margin-bottom: 20px;
+        }
+
+        .shop-main {
+            flex: 1 1 100%;
+        }
+
+        .shop-sort-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-input {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .search-label {
+            width: 100%;
+        }
+
+        .shop-search input,
+        .shop-search button {
+            font-size: 1rem;
+            padding: 8px 12px;
+        }
+    }
+
+    /* ================= Desktop Grid (unchanged) ================= */
+    @media screen and (min-width: 1025px) {
+        .shop-product-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .search-group {
+            flex-direction: row;
+            gap: 0;
+        }
+
+        .search-input {
+            width: 80%;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .search-label {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            width: auto;
+        }
+
+        .shop-container {
+            flex-direction: row;
+        }
+
+        .shop-filter {
+            flex: 1 1 25%;
+            margin-top: -15px;
+        }
+
+        .shop-main {
+            flex: 1 1 70%;
+        }
+    }
+</style>
+
+<script>
+    // Select all <select> elements with the class "filter-label" and submits
+    document.querySelectorAll('select.filter-label').forEach(function (select) {
+        select.addEventListener('change', function () {
+            this.form.submit();
+        });
+    });
+</script>
+
+
+{% endblock %}

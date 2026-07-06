@@ -1,0 +1,215 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>Image Grid and Input</title>
+{% endblock %}
+
+{% block content %}
+
+{% if request.session.is_logged_in %}
+<div class="shop image-head-wrapper" style="height: 100px;">
+    <div class="inner-wrapper">
+        <h1>Edit Products</h1>
+    </div>
+</div>
+
+{% if request.session.is_seller %}
+<div class="custom-container">
+    <div class="custom-left-images">
+        <h3>{{ product.name }} - <span>@{{ request.session.name }}</span></h3>
+
+        <div class="image-grid__wrapper">
+            <div class="image-grid">
+
+                <!-- Image -1 -->
+                <div class="custom-image-container">
+                    <h5 class="custom-forloop">[1]</h5>
+                    <div class="image-card">
+                        <img src="{{ product.image_1.url }}" alt="Image 1">
+                    </div>
+                    <h5 class="custom-forloop">{{ product.image_1 }}</h5>
+                </div>
+
+                <!-- Image -2 -->
+                <div class="custom-image-container">
+                    <h5 class="custom-forloop">[2]</h5>
+                    <div class="image-card">
+                        <img src="{{ product.image_2.url }}" alt="Image 1">
+                    </div>
+                    <h5 class="custom-forloop">{{ product.image_2 }}</h5>
+                </div>
+
+                <!-- Image -3 -->
+                <div class="custom-image-container">
+                    <h5 class="custom-forloop">[3]</h5>
+                    <div class="image-card">
+                        <img src="{{ product.image_3.url }}" alt="Image 1">
+                    </div>
+                    <h5 class="custom-forloop">{{ product.image_3 }}</h5>
+                </div>
+
+            </div>
+        </div>
+
+        <style>
+            /* Wrapper to shift the grid on desktop */
+            .image-grid__wrapper {
+                padding-left: 50px;
+                /* only use padding, not margin */
+            }
+
+            /* Container: make the grid flexible */
+            .image-grid {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px;
+                justify-content: center;
+                padding: 10px;
+            }
+
+            /* Each product container */
+            .custom-image-container {
+                flex: 1 1 250px;
+                max-width: 300px;
+                box-sizing: border-box;
+                background-color: #fff;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                overflow: hidden;
+                text-align: center;
+                transition: transform 0.2s;
+            }
+
+            .custom-image-container:hover {
+                transform: scale(1.03);
+            }
+
+            .image-card {
+                width: 100%;
+                height: auto;
+                display: block;
+                object-fit: cover;
+            }
+
+            /* Info & actions styling */
+            .image-info {
+                padding: 10px;
+            }
+
+            .image-actions {
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                padding: 10px;
+            }
+
+            /* Responsive adjustments */
+            @media (max-width: 992px) {
+                .custom-image-container {
+                    flex: 1 1 45%;
+                }
+            }
+
+            @media (max-width: 600px) {
+                .custom-image-container {
+                    flex: 1 1 100%;
+                }
+
+                .image-actions {
+                    flex-direction: column;
+                    gap: 5px;
+                }
+
+                .image-grid__wrapper {
+                    padding-left: 0;
+                    /* remove left padding on small screens */
+                }
+            }
+        </style>
+
+    </div>
+
+    <div class="custom-right-input">
+        <div class="input-panel">
+            <h3>Enter Product Details</h3>
+
+            <form action="{% url 'userconfig:edit_product' get_username=request.session.username id=product.id %}"
+                method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="input-grid">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" name="name" id="name" placeholder="Enter product name"
+                            value="{{ product.name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <input type="text" id="category" name="category" value="{{ product.category }}"
+                            placeholder="Enter category">
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="items_left">Items Left</label>
+                        <input type="number" id="items_left" name="items_left" placeholder="Enter stock left"
+                            value="{{ product.items_left }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Price (₹)</label>
+                        <input type="number" id="price" name="price" min="0" step="1" placeholder="Enter price"
+                            value="{{ product.price }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="caption">Caption</label>
+                        <input type="text" id="caption" name="caption" placeholder="Short caption"
+                            value="{{ product.caption }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image1">Image File 1</label>
+                        <input type="file" id="image1" name="image_1" accept="image/*">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image2">Image File 2</label>
+                        <input type="file" id="image2" name="image_2" accept="image/*">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image2">Image File 3</label>
+                        <input type="file" id="image3" name="image_3" accept="image/*">
+                    </div>
+
+                    <div class="form-group full-span">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" placeholder="Enter description">
+                            {{ product.description }}
+                        </textarea>
+                    </div>
+                </div>
+
+                <!-- Hidden fields  ie; Only for Developers-->
+                <div class="form-check-user">
+                    <input type="hidden" name="get_username" value="{{ request.session.username }}">
+                    <input type="hidden" name="get_user_role" value="seller">
+                    <input type="hidden" name="get_id" value="{{ product.id }}">
+                </div>
+                <!-- Hidden fields ends-->
+
+                <div class="form-group__submit">
+                    <button type="submit">Submit</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+{% endblock %}

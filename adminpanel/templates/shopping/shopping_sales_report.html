@@ -1,0 +1,70 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - Sales Report</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}"><i class="fa fa-home"></i> <span>Home</span></a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">Sales Report</span>
+</h2>
+{% endblock %}
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="white_shd full margin_bottom_30">
+        <div class="full graph_head">
+            <h2>Detailed Shopping Sales Report</h2>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                
+                                <div class="alert alert-success text-center">
+                    <h3 class="mb-0">
+                        Total Revenue (All Sales): 
+                        <span class="font-weight-bold">₹{{ grand_total|floatformat:2 }}</span>
+                    </h3>
+                </div>
+              
+                {% if product_summary %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                            <tr class="text-nowrap">
+                                <th>Product Name</th>
+   
+                                <th>Units Sold</th>
+                                <th>Unit Price (Avg)</th>
+                                <th>Total Price (Product)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in product_summary %}
+                            <tr>
+                                <td>{{ product.product_name }}</td>
+                                <td>{{ product.units_sold }}</td>
+                                                                <td>₹{{ product.average_unit_price|floatformat:2 }}</td>
+                                <td>₹{{ product.total_revenue_per_product|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                            
+                            <tr class="table-dark font-weight-bold">
+                                <td colspan="3" class="text-right">GRAND TOTAL REVENUE:</td>
+                                <td>₹{{ grand_total|floatformat:2 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">No completed sales records found.</div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - Display Room Booking Details</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}">
+        <i class="fa fa-home"></i>
+        <span>Home</span>
+    </a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">
+        <i class="fa fa-user"></i>
+        <span>Room Bookings Transaction Details Display</span>
+    </span>
+</h2>
+{% endblock %}
+
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="row column1">
+        <div class="white_shd full margin_bottom_30">
+
+            <div class="full graph_head">
+
+                {% if request.user.is_authenticated %}
+                <!-- Report button (replaces broom) -->
+                <a href="{% url 'adminpanel:room_bookings_report' %}" class="btn btn-info control-btn mr-2" title="Generate Report">
+                    <i class="fa fa-file-alt"></i> Report
+                </a>
+
+                <!-- Fix Tracking IDs (runs on POST) -->
+                <form action="{% url 'adminpanel:fix_room_tracking_ids' %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-warning control-btn mr-2" type="submit" title="Fix Tracking IDs">
+                        <i class="fa fa-wrench"></i> Fix Tracking ID
+                    </button>
+                </form>
+
+                <button type="button" class="btn btn-info control-btn" id="toggle-controls-btn">Show controls</button>
+                {% endif %}
+
+                <div class="heading1 margin_0 d-flex justify-content-between align-sellers-center">
+                    <h2>Process Room Bookings</h2>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+
+                    {% if rooms %}
+
+                    <div class="table-responsive pt-3">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr class="text-nowrap">
+                                    <th class="text-muted control-buttons d-none">Delete</th>
+                                    <!-- <th class="text-danger">Status</th> -->
+                                    <th>No</th>
+
+                                    <th>User's Name</th>
+                                    <th>Username</th>
+
+                                    <!-- <th>User's Email</th> -->
+                                    <!-- <th>User's Contact</th> -->
+                                    <th>Delivery Address</th>
+
+                                    <th>Room Name</th>
+                                    <th>Room Rent</th>
+
+                                    <!-- <th>Payment ID</th> -->
+                                    <th>Tracking ID</th>
+
+                                    <th>Created At</th>
+
+                                    <th>Booked?</th>
+                                    <th>Given?</th>
+
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for room in rooms %}
+                                <tr>
+                                    <!-- Delete Button -->
+                                    <td class="control-buttons d-none">
+                                        <form action="{% url 'adminpanel:delete_room_bookings' room.id %}"
+                                            onsubmit="return confirm('Permanently delete {{ room.tracking_id }}?')"
+                                            method="POST">
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>{{ room.user_name }}</td>
+                                    <td>{{ room.username }}</td>
+
+                                    <!-- <td>{{ room.user_email }}</td> -->
+                                    <!-- <td>{{ room.user_contact }}</td> -->
+                                    <td>{{ room.user_address }}</td>
+
+                                    <td>{{ room.room_name }}</td>
+
+                                    <td>
+                                        <span class="item__price">₹{{ room.room_rent }}</span>
+                                        <span class="badge badge-success">Paid</span>
+                                    </td>
+
+                                    <!-- <td>{{ room.payment_id }}</td> -->
+                                    <td>{{ room.tracking_id }}</td>
+
+                                    <td>{{ room.created_at|date:"d-m-Y" }}</td>
+
+                                    <td>
+                                        <form action="{% url 'adminpanel:room_booked' room.id %}" method="POST">
+                                            {% csrf_token %}
+
+                                            {% if room.room_booked %}
+                                            <button class="btn btn-success" type="submit">
+                                                <i class="fa fa-check"></i>
+                                            </button>
+                                            {% else %}
+                                            <button class="btn btn-danger" type="submit">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+
+                                    <td>
+                                        <form action="{% url 'adminpanel:room_given' room.id %}" method="POST">
+                                            {% csrf_token %}
+
+                                            {% if room.room_given %}
+                                            <button class="btn btn-success" type="submit">
+                                                <i class="fa fa-check"></i>
+                                            </button>
+                                            {% else %}
+                                            <button class="btn btn-danger" type="submit">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% else %}
+                    <div class="alert alert-info">No Data found.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

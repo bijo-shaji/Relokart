@@ -1,0 +1,73 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>Contact Us - Relokart</title>
+{% endblock %}
+
+{% block content %}
+<section class="shop image-head-wrapper" style="height: 100px;">
+    <div class="inner-wrapper">
+        <h1>CONTACT US</h1>
+    </div>
+</section>
+
+<div class="clearfix"></div>
+
+<section class="contact-block">
+    <div class="container">
+        <div class="col-md-6 contact-left-block">
+
+            <h3><span>Contact </span>Us</h3>
+
+            <p class="text-left">
+                If you have any questions, inquiries about our services, or need immediate assistance with a booking, 
+                please reach out to us using the details below. We are here to support your smooth relocation.
+            </p>
+            
+            <p class="text-right">
+                701 Old York Drive Richmond USA.
+                <i class="fa fa-map-marker fa-lg"></i>
+            </p>
+
+            <p class="text-right">
+                <a href="tel:+1-202-555-0100"> +1-202-555-0100 <i class="fa fa-phone fa-lg"></i></a>
+            </p>
+            
+            <p class="text-right">
+                <a href="mailto:demo@info.com"> demo@info.com <i class="fa fa-envelope"></i></a>
+            </p>
+        </div>
+
+        <div class="col-md-6 contact-form">
+            <h3>Send a <span>Message</span></h3>
+
+            <form action="{% url 'userconfig:send_feedbackmail' %}" method="post">
+                {% csrf_token %}
+                
+                <input type="text" class="form-control" name="name" value="{{ name }}" placeholder="Name" required>
+                <input type="email" class="form-control" name="email" value="{{ email }}" placeholder="Email" required>
+                <textarea class="form-control" name="message" placeholder="Message Here...." required></textarea>
+
+                <button type="submit" class="submit-btn">Submit</button>
+            </form>
+
+        </div>
+
+        <div class="clearfix"></div>
+    </div>
+</section>
+
+<section class="offspace-70">
+    <div class="map__iframe">
+        <div class="container">
+            <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d62865.541959175935!2d76.30948087813945!3d10.008897991648862!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b080c8e94a07a07%3A0x49921cdfae82660!2sKakkanad%2C%20Kerala!5e0!3m2!1sen!2sin!4v1759410647421!5m2!1sen!2sin"
+                frameborder="0" allowfullscreen="">
+            </iframe>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}

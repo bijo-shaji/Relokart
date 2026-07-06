@@ -1,0 +1,125 @@
+/*------------------------------------------------------------------
+    File Name: custom.css
+-------------------------------------------------------------------*/
+
+/** ADD YOUR AWESOME CODES HERE **/
+
+.add-form input,
+.add-form select,
+.add-form textarea {
+    line-height: 2.1;
+    /* border: none; */
+    /* border-bottom: 1px solid #ced4da; */
+    border: 1px solid #ced4da;
+    font-size: 1.1rem;
+    border-radius: 2px;
+}
+
+.text-null {
+    color: #ff0000;
+    font-style: italic;
+}
+
+.form-check-input {
+    height: 15px;
+    width: 15px;
+}
+
+.header_content .headcrumb {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.add-form .shopping_textarea {
+    height: 100px;
+}
+
+.control-btn {
+    float: right;
+    margin: 0 5px;
+    width: 130px;
+    text-transform: capitalize;
+}
+
+.show-all-button {
+    float: right;
+    width: 130px;
+    text-transform: capitalize;
+}
+
+.control-buttons a,
+.control-buttons button {
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    height: 40px;
+    width: 100px;
+}
+
+.custom-graph-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 10px 15px;
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, .125);
+}
+
+.custom-title {
+    font-size: 20px;
+    font-weight: 400;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.custom-search-form {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    max-width: 400px;
+}
+
+.custom-search-input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-right: 0;
+}
+
+.custom-search-btn {
+    padding: 6px 12px;
+    white-space: nowrap;
+    width: auto;
+    background-color: #ccc;
+    border: none;
+    cursor: pointer;
+    color: #000;
+    transition: background-color 0.3s;
+}
+
+.custom-search-btn:hover {
+    background-color: #bbb;
+    color: #000;
+}
+
+.font-italic {
+    font-style: italic;
+}
+
+.dash-admin___info input {
+    padding: 10px 5px;
+    border: 1px solid #ced4da;
+    border-radius: 2px;
+    color: #dc3545;
+}
+
+.dash-admin___info input {
+    color: #dc3545;
+    font-weight: bold;
+    margin-right: 20px;
+}
+
+.dash-admin___label {
+    color: #dc3545;
+    font-weight: 400;
+}

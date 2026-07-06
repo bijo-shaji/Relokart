@@ -1,0 +1,260 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - Add Seller Details</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}">
+        <i class="fa fa-home"></i> <span>Home</span>
+    </a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">
+        <i class="fa fa-user"></i> <span>Seller</span>
+    </span>
+</h2>
+{% endblock %}
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="row column1">
+        <div class="white_shd full margin_bottom_30">
+            <div class="full graph_head">
+                <div class="heading1 margin_0 d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">Add Seller - Seller Details</h2>
+
+                    {% if not request.user.is_authenticated %}
+                    <div class="alert alert-danger ml-3 mb-0">
+                        <strong>Alert:</strong>
+                        <span>Admin not verified. Please <a href="{% url 'adminpanel:admin_login' %}">Login</a></span>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form class="form-sample" method="POST" action="#"
+                        enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <p>Basic Details</p>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label text-danger">Name</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="name"
+                                            placeholder="Enter category (e.g., Toothpaste, Soap etc.)" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label text-danger">Username</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="category"
+                                            placeholder="Enter category (e.g., Toothpaste, Soap etc.)" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label text-danger">Category</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="category"
+                                            placeholder="Enter category (e.g., Toothpaste, Soap etc.)" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Net Weight</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="net_weight"
+                                            placeholder="Enter product net weight (e.g., 100g, 50g etc.)">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Brand</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="brand"
+                                            placeholder="Enter brand (e.g., Colgate, Gillette etc.)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Items Left?</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="number" class="form-control" min="0" name="how_many_left"
+                                            placeholder="Enter how many products left?">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Mfd. Date</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="date" class="form-control" id="manufacturing_date"
+                                            name="manufacturing_date" placeholder="Enter the Manufacturing Date">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Exp. Date</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="date" class="form-control" id="expiry_date" name="expiry_date"
+                                            placeholder="Enter the Expiry Date">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label text-danger">Price</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="number" class="form-control" min="0" step="1" name="price"
+                                            placeholder="Enter price of product" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Discount/Offer</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="discount_offer"
+                                            placeholder="Enter offer or discount">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label text-danger">Rating</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="number" class="form-control" min="0" step="0.1" max="5"
+                                            name="rating" placeholder="Enter rating (x/5)" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Caption</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="caption"
+                                            placeholder="Enter caption(i.e., Bestseller, New arrival etc.)">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Image File 1</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="file" class="form-control" name="image_1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Image File 2</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="file" class="form-control" name="image_2">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Description</label>
+                            <div class="col-sm-12 add-form">
+                                <textarea name="description" class="form-control shopping_textarea"
+                                    placeholder="Provide a brief description of the product"></textarea>
+                            </div>
+                        </div>
+
+                        {% if request.user.is_authenticated %}
+                        <div class="row mt-3">
+                            <div class="col-md-6 offset-md-3">
+                                <div class="form-group row">
+                                    <div class="col-sm-12 add-form text-center">
+                                        <button type="submit" class="btn btn-primary"
+                                            onclick="return confirm('Are you sure you want to submit?')">
+                                            <span>Submit</span>
+                                        </button>
+                                        <button type="reset" class="btn btn-dark">Reset</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% else %}
+
+                        <i class="fa fa-exclamation-triangle text-danger"></i>
+                        <strong class="text-danger">You have to login first to submit values</strong>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6 offset-md-3">
+                                <div class="form-group row">
+                                    <div class="col-sm-12 add-form text-center">
+                                        <button type="submit" class="btn btn-primary" disabled>Submit</button>
+                                        <button type="reset" class="btn btn-dark" disabled>Reset</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const manufacturingDate = document.getElementById('manufacturing_date');
+        const expiryDate = document.getElementById('expiry_date');
+        const today = new Date().toISOString().split('T')[0];
+
+        manufacturingDate.max = today;
+        expiryDate.min = today;
+
+    });
+</script>
+
+{% endblock %}

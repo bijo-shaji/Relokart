@@ -1,0 +1,45 @@
+{% extends "base.html" %} 
+{% block title %}Sales Report for {{ seller_username }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">💰 Sales Report for {{ seller_username }}</h1>
+    
+    {% if product_summary %}
+        <table class="table table-bordered table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Product Name</th>
+                    <th>Units Sold</th>
+                    <th>Total Revenue (₹)</th>
+                    <th>Average Unit Price (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in product_summary %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.units_sold }}</td>
+                    <td>₹ {{ item.total_revenue_per_product }}</td>
+                    <td>₹ {{ item.average_unit_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="card bg-success text-white mt-4">
+            <div class="card-body">
+                <h3 class="card-title">Overall Total Revenue:</h3>
+                <h1 class="card-text">₹ {{ grand_total }}</h1>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-warning" role="alert">
+            No sales records found for your products.
+        </div>
+    {% endif %}
+
+    <a href="{% url 'userconfig:seller_product_dashboard' get_username=seller_username %}" class="btn btn-secondary mt-4">← Back to Dashboard</a>
+
+</div>
+{% endblock %}

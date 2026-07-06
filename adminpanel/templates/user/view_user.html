@@ -1,0 +1,168 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - Display User Details</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}">
+        <i class="fa fa-home"></i>
+        <span>Home</span>
+    </a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">
+        <i class="fa fa-user"></i>
+        <span>User Details</span>
+    </span>
+</h2>
+{% endblock %}
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="row column1">
+        <div class="white_shd full margin_bottom_30">
+
+            <div class="full graph_head">
+                {% if request.user.is_authenticated %}
+                <a href="#" class="btn btn-info control-btn" id="toggle-controls-btn">Show controls</a>
+                {% else %}
+                <button class="btn btn-info control-btn" id="toggle-controls-btn" disabled>Show controls</button>
+                {% endif %}
+
+                <div class="heading1 margin_0 d-flex justify-content-between align-items-center">
+                    <h2>Process User</h2>
+                    {% if not request.user.is_authenticated %}
+                    <div class="alert alert-danger ml-3 mb-0">
+                        <strong>Alert:</strong>
+                        <span>User not verified. Please <a href="{% url 'adminpanel:admin_login' %}">Login</a></span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    {% if user %}
+                    <div class="table-responsive pt-3">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr class="text-nowrap">
+                                    <th>No</th>
+                                    <th>Img</th>
+                                    
+                                    <th>Username</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    
+                                    <th>User?</th>
+                                    <th>Seller?</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <!-- Profile Picture -->
+                                    <td>
+                                        {% if user.profilepic %}
+                                        <a href="{{ user.profilepic.url }}" target="_blank">
+                                            <img src="{{ user.profilepic.url }}" alt="{{ user.name }}" class="white_shd-img">
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted font-italic">No photo</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ user.username }}</td>
+                                    <td>{{ user.name }}</td>
+                                    <td>{{ user.email }}</td>
+
+                                    <td>
+                                        {% if user.phone %}
+                                        <span>{{ user.phone }}</span>
+                                        {% else %}
+                                        <span class="text-muted font-italic">No Number</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- User Status -->
+                                    <td>
+                                        {% if user.is_user %}
+                                        <span class="badge badge-success">
+                                            <i class="fa fa-check"></i>
+                                        </span>
+                                        {% else %}
+                                        <span class="badge badge-danger">
+                                            <i class="fa fa-times"></i>
+                                        </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Seller Status -->
+                                    <td>
+                                        {% if user.is_user and user.is_seller %}
+                                        <span class="badge badge-success">
+                                            <i class="fa fa-check"></i>
+                                        </span>
+                                        {% else %}
+                                        <span class="badge badge-danger">
+                                            <i class="fa fa-times"></i>
+                                        </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <!-- Driver Status (removed) -->
+
+                                    {% if request.user.is_authenticated %}
+                                    <td class="control-buttons d-none">
+                                        <form action="{% url 'adminpanel:seller_status' user.id %}" method="POST"
+                                            onsubmit="return confirm('Are you sure you want to change the status?')">
+                                            {% csrf_token %}
+                                            {% if user.is_approved %}
+                                            <button class="btn btn-warning btn-sm" type="submit">On Hold</button>
+                                            {% else %}
+                                            <button class="btn btn-success btn-sm" type="submit">Approve</button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+
+                                    <td class="control-buttons d-none">
+                                        <form action="{% url 'adminpanel:delete_user' user.id %}" method="POST"
+                                            onsubmit="return confirm('Are you sure you want to permanently delete {{ user.name }}?')">
+                                            {% csrf_token %}
+                                            <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                                        </form>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">No Users found.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Optional JS to toggle control buttons -->
+<script>
+    document.getElementById('toggle-controls-btn')?.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelectorAll('.control-buttons').forEach(function (el) {
+            el.classList.toggle('d-none');
+        });
+        this.textContent = this.textContent === 'Show controls' ? 'Hide controls' : 'Show controls';
+    });
+</script>
+{% endblock %}

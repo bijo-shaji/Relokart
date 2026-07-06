@@ -1,0 +1,469 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>userconfig-Home</title>
+{% endblock %}
+
+{% block content %}
+
+<!-- <div id="myCarousel1" class="carousel slide" data-ride="carousel">
+
+    <ol class="carousel-indicators">
+        <li data-target="#myCarousel1" data-slide-to="0" class="active"></li>
+        <li data-target="#myCarousel1" data-slide-to="1"></li>
+        <li data-target="#myCarousel1" data-slide-to="2"></li>
+    </ol>
+
+    <div class="carousel-inner">
+        <div class="item active">
+            <img src="{% static 'userconfig/images/banner.png' %}" class="item-banner" alt="First slide">
+            <div class="carousel-caption">
+                <h1>Move Smart,<br> Shop Easy !!</h1>
+            </div>
+        </div>
+
+        <div class="item">
+            <img src="{% static 'userconfig/images/banner2.png' %}" class="item-banner" alt="Second slide">
+            <div class="carousel-caption">
+                <h1>All you Need,<br> Where You Move..</h1>
+            </div>
+        </div>
+
+        <div class="item">
+            <img src="{% static 'userconfig/images/banner3.png' %}" class="item-banner" alt="Third slide">
+            <div class="carousel-caption">
+                <h1>On a Move,<br> Fully Equippied.</h1>
+            </div>
+        </div>
+    </div>
+
+    <a class="left carousel-control" href="#myCarousel1" data-slide="prev">
+        <img src="{% static 'userconfig/images/icons/left-arrow.png' %}" alt="left"
+            data-hover-src="{% static 'userconfig/images/icons/left-arrow-hover.png' %}"
+            data-default-src="{% static 'userconfig/images/icons/left-arrow.png' %}"
+            onmouseover="this.src=this.dataset.hoverSrc" onmouseout="this.src=this.dataset.defaultSrc">
+    </a>
+
+    <a class="right carousel-control" href="#myCarousel1" data-slide="next">
+        <img src="{% static 'userconfig/images/icons/right-arrow.png' %}" alt="right"
+            data-hover-src="{% static 'userconfig/images/icons/right-arrow-hover.png' %}"
+            data-default-src="{% static 'userconfig/images/icons/right-arrow.png' %}"
+            onmouseover="this.src=this.dataset.hoverSrc" onmouseout="this.src=this.dataset.defaultSrc">
+    </a>
+
+</div>
+<div class="clearfix"></div> -->
+
+<!-- quick booking block -->
+<section class="quick-book-block" id="book-now">
+    <div class="container">
+        <!-- <h2>Book Now</h2> -->
+
+        <div class="booking-input">
+            <form action="{% url 'userconfig:rooms' %}" method="get">
+
+                <div class="input-group">
+                    <input type="text" name="location" placeholder="Enter Location" value="{{ search_info.location }}">
+                </div>
+
+                <div class="input-group">
+                    <input type="date" name="checkin" id="checkin" onfocus="removePlaceholder(this)"
+                        onblur="addPlaceholder(this)">
+                </div>
+
+                <div class="input-group">
+                    <input type="date" name="checkout" id="checkout" onfocus="removePlaceholder(this)"
+                        onblur="addPlaceholder(this)">
+                </div>
+
+                <div class="input-group">
+                </div>
+
+                <div class="input-group">
+                    <button type="submit">BOOK NOW</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('section#book-now form');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+        const loc = form.querySelector('input[name="location"]')?.value.trim();
+        const ci = form.querySelector('input[name="checkin"]')?.value.trim();
+        const co = form.querySelector('input[name="checkout"]')?.value.trim();
+        if (!loc || !ci || !co) {
+            e.preventDefault();
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Please fill all fields',
+                    text: 'Please enter location, check-in and check-out dates before searching.'
+                });
+            } else {
+                alert('Please fill all fields: location, check-in and check-out.');
+            }
+            return false;
+        }
+    });
+});
+</script>
+
+<!--gallery block--->
+<section class="gallery-block gallery-front">
+    <div class="container room-container">
+        <h3 class="margin-bottom-4 bold-text">Most Booked by Travellers like you</h3>
+
+        <!-- Room cards -->
+        <div id="accommodation-list">
+            <!-- <div class="room-search">
+                <form action="" method="get">
+                    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search accommodations…" />
+                    <button class="search-label" type="submit">Search</button>
+                </form>
+            </div> -->
+
+            {% if accommodations %}
+            <div class="accom-grid">
+                {% for accommodation in accommodations %}
+                <div class="accom-box">
+                    <!-- Image -->
+                    <div class="accom-photo">
+                        <a href="{% url 'userconfig:roomfiltered' room_name=accommodation.name %}">
+                            <img src="{{ accommodation.image_1.url }}" alt="{{ accommodation.name }}">
+                        </a>
+
+                        {% if accommodation.rooms %}
+                        <p class="accom-floating">{{ accommodation.rooms }} rooms available</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Info -->
+                    <div class="accom-info">
+                        <div class="accom-meta">
+                            {% if accommodation.category %}
+                            <span class="accom-category">{{ accommodation.category }}</span>
+                            {% endif %}
+
+                            {% if accommodation.location %}
+                            <span class="accom-location">
+                                <i class="fa fa-map-marker"></i> {{ accommodation.location }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Title + Right side price -->
+                        <div class="accom-header">
+                            <h3 class="accom-title">{{ accommodation.name }}</h3>
+                            <div class="accom-right">
+                                {% if accommodation.rating %}
+                                <span class="accom-rating">★ {{ accommodation.rating }}/5</span>
+                                {% endif %}
+                                <p class="accom-price">₹{{ accommodation.rent }}/night</p>
+
+                                <a href="{% url 'userconfig:roomfiltered' room_name=accommodation.name %}"
+                                    class="accom-btn">
+                                    <span>Book Now</span>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- {% elif request.GET.q %}
+            <p class="text-muted">No results found for '{{ request.GET.q }}'</p> -->
+            {% endif %}
+
+            <div class="load-btn text-center mt-3">
+                <button id="loadMoreBtn">Load More</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--service block--->
+<section class="service-block">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3 col-sm-3 col-xs-6 width-50">
+                <div class="service-details text-center">
+                    <div class="service-image">
+                        <img alt="image" class="img-responsive" src="{% static 'userconfig/images/icons/wifi.png' %}">
+                    </div>
+                    <h4><a>free wifi</a></h4>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-3 col-xs-6 width-50">
+                <div class="service-details text-center">
+                    <div class="service-image">
+                        <img alt="image" class="img-responsive" src="{% static 'userconfig/images/icons/key.png' %}">
+                    </div>
+                    <h4><a>room service</a></h4>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-3 col-xs-6 mt-25">
+                <div class="service-details text-center">
+                    <div class="service-image">
+                        <img alt="image" class="img-responsive" src="{% static 'userconfig/images/icons/car.png' %}">
+                    </div>
+                    <h4><a>free parking</a></h4>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-3 col-xs-6 mt-25">
+                <div class="service-details text-center">
+                    <div class="service-image">
+                        <img alt="image" class="img-responsive" src="{% static 'userconfig/images/icons/user.png' %}">
+                    </div>
+                    <h4><a>customer support</a></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--offer block-->
+<!-- <section class="vacation-offer-block">
+    <div class="vacation-offer-bgbanner">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-5 col-sm-6 col-xs-12">
+                    <div class="vacation-offer-details">
+                        <h1>Your vacation Awaits</h1>
+                        <h4>Lorem ipsum dolor sit amet, conse ctetuer adipiscing elit.</h4>
+                        <button type="button" class="btn btn-default">Choose a package</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section> -->
+<!--End-->
+
+<!----resort-overview--->
+<!-- <section class="resort-overview-block">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 col-sm-12 col-xs-12 remove-padd-right">
+                <div class="side-A">
+                    <div class="product-thumb">
+                        <div class="image">
+                            <a><img src="images/category1.png" class="img-responsive" alt="image"></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="side-B">
+                    <div class="product-desc-side">
+                        <h3><a>luxury spa</a></h3>
+                        <p>Lorem ipsum dolor sit amet, consec adipiscing elit. Nunc lorem nulla, ornare eu felis
+                            luctus non maximus vitae, portt neque. ipsum dolor sit amet, consec adipiscing elit.
+                        </p>
+                        <div class="links"><a href="single-blog.html">Read more</a></div>
+                    </div>
+                </div>
+            </div>
+            <div class="clear"></div>
+            <div class="col-md-6 col-sm-12 col-xs-12 remove-padd-left">
+                <div class="side-A">
+                    <div class="product-thumb">
+                        <div class="image">
+                            <a><img alt="image" class="img-responsive" src="images/category2.png"></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="side-B">
+                    <div class="product-desc-side">
+                        <h3><a>Beatusish ingl</a></h3>
+                        <p>Lorem ipsum dolor sit amet, consec adipiscing elit. Nunc lorem nulla, ornare eu felis
+                            luctus non maximus vitae, portt neque. ipsum dolor sit amet, consec adipiscing elit.
+                        </p>
+                        <div class="links"><a href="single-blog.html">Read more</a></div>
+                    </div>
+                </div>
+            </div>
+            <div class="clear"></div>
+            <div class="col-md-6 col-sm-12 col-xs-12 remove-padd-right">
+                <div class="side-A">
+                    <div class="product-desc-side">
+                        <h3><a>luxury room</a></h3>
+                        <p>Lorem ipsum dolor sit amet, consec adipiscing elit. Nunc lorem nulla, ornare eu felis
+                            luctus non maximus vitae, portt neque. ipsum dolor sit amet, consec adipiscing elit.
+                        </p>
+                        <div class="links"><a href="single-blog.html">Read more</a></div>
+                    </div>
+                </div>
+
+                <div class="side-B">
+                    <div class="product-thumb">
+                        <div class="image txt-rgt">
+                            <a class="arrow-left"><img src="images/category3.png" class="img-responsive"
+                                    alt="imaga"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="clear"></div>
+            <div class="col-md-6 col-sm-12 col-xs-12 remove-padd-left">
+                <div class="side-A">
+                    <div class="product-desc-side">
+                        <h3><a>heaven seanery</a></h3>
+                        <p>Lorem ipsum dolor sit amet, consec adipiscing elit. Nunc lorem nulla, ornare eu felis
+                            luctus non maximus vitae, portt neque. ipsum dolor sit amet, consec adipiscing elit.
+                        </p>
+                        <div class="links"><a href="single-blog.html">Read more</a></div>
+                    </div>
+                </div>
+
+                <div class="side-B">
+                    <div class="product-thumb txt-rgt">
+                        <div class="image">
+                            <a class="arrow-left"><img src="images/category4.png" class="img-responsive"
+                                    alt="imaga"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+
+        </div>
+    </div>
+</section> -->
+
+<!-----blog slider----->
+<section class="blog-block-slider">
+    <div class="blog-block-slider-fix-image">
+        <div id="myCarousel2" class="carousel slide" data-ride="carousel">
+            <div class="container">
+                
+                <ol class="carousel-indicators">
+                    <li data-target="#myCarousel2" data-slide-to="0" class="active"></li>
+                    <li data-target="#myCarousel2" data-slide-to="1"></li>
+                    <li data-target="#myCarousel2" data-slide-to="2"></li>
+                </ol>
+                <div class="carousel-inner" role="listbox">
+                    <div class="item active">
+                        <div class="blog-box">
+                            <p>"Our family loved the warm hospitality and spotless rooms. The location was perfect
+                                for exploring the local markets, and the staff went out of their way to make our stay
+                                comfortable. Highly recommended for a relaxing getaway in Kochi."</p>
+                        </div>
+                        <div class="blog-view-box">
+                            <div class="media">
+                                <div class="media-left">
+                                    <img src="{% static 'userconfig/images/client1.png' %}" class="media-object" alt="Client 1">
+                                </div>
+                                <div class="media-body">
+                                    <h3 class="media-heading blog-title">Walter Hucko</h3>
+                                    <h5 class="blog-rev">Satisfied Customer</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item">
+                        <div class="blog-box">
+                            <p>"The breakfast was fantastic and the staff helped us arrange a local tour. The rooms
+                                were spacious, and check-in was smooth. We'll definitely come back on our next trip."</p>
+                        </div>
+                        <div class="blog-view-box">
+                            <div class="media">
+                                <div class="media-left">
+                                    <img src="{% static 'userconfig/images/client2.png' %}" class="media-object" alt="Client 2">
+                                </div>
+                                <div class="media-body">
+                                    <h3 class="media-heading blog-title">Jules Boutin</h3>
+                                    <h5 class="blog-rev">Satisfied Customer</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="item">
+                        <div class="blog-box">
+                            <p>"A delightful stay — clean rooms, courteous staff, and easy access to the waterfront.
+                                The decor is charming and the service felt personal. A perfect spot to unwind."</p>
+                        </div>
+                        <div class="blog-view-box">
+                            <div class="media">
+                                <div class="media-left">
+                                    <img src="{% static 'userconfig/images/client3.png' %}" class="media-object" alt="Client 3">
+                                </div>
+                                <div class="media-body">
+                                    <h3 class="media-heading blog-title">Attilio Marzi</h3>
+                                    <h5 class="blog-rev">Satisfied Customer</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="clearfix"></div>
+</section>
+
+<!---blog block--->
+<!-- <section class="blog-block">
+    <div class="container">
+        <div class="row offspace-45">
+            <div class="view-set-block">
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                    <div class="event-blog-image">
+                        <img alt="image" class="img-responsive" src="images/blog1.png">
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-6 col-xs-12 side-in-image">
+                    <div class="event-blog-details">
+                        <h4><a href="single-blog.html">Lorem ipsum dolor sit amet</a></h4>
+                        <h5>Post By Admin <a><i aria-hidden="true" class="fa fa-heart-o fa-lg"></i>Likes</a><a><i
+                                    aria-hidden="true" class="fa fa-comment-o fa-lg"></i>comments</a></h5>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc lorem nulla, ornare eu
+                            felis quis, efficitur posuere nulla. Aliquam ac luctus turpis, non faucibus sem.
+                            Fusce ornare turpis neque, eu commodo sapien porta sed. Nam ut ante turpis. Nam arcu
+                            odio, scelerisque a vehicula vitae, auctor sit amet lectus. </p>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc lorem nulla, ornare eu
+                            felis quis, efficitur posuere nulla. Aliquam ac luctus turpis, non faucibus sem.
+                            Fusce ornard hendrerit tortor vulputate id. Vestibulum mauris nibh, luctus non
+                            maximus vitae, porttitor eget neque. Donec tristique nunc facilisis, dapibus libero
+                            ac</p>
+                        <a class="btn btn-default" href="single-blog.html">Read More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row offspace-45">
+            <div class="view-set-block">
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                    <div class="event-blog-image">
+                        <img alt="image" class="img-responsive" src="images/blog2.png">
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-6 col-xs-12 side-in-image">
+                    <div class="event-blog-details">
+                        <h4><a href="single-blog.html">Lorem ipsum dolor sit amet</a></h4>
+                        <h5>Post By Admin <a><i aria-hidden="true" class="fa fa-heart-o fa-lg"></i>Likes</a><a><i
+                                    aria-hidden="true" class="fa fa-comment-o fa-lg"></i>comments</a></h5>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc lorem nulla, ornare eu
+                            felis quis, efficitur posuere nulla. Aliquam ac luctus turpis, non faucibus sem.
+                            Fusce ornare turpis neque, eu commodo sapien porta sed. Nam ut ante turpis. Nam arcu
+                            odio, scelerisque a vehicula vitae, auctor sit amet lectus. </p>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc lorem nulla, ornare eu
+                            felis quis, efficitur posuere nulla. Aliquam ac luctus turpis, non faucibus sem.
+                            Fusce ornard hendrerit tortor vulputate id. Vestibulum mauris nibh, luctus non
+                            maximus vitae, porttitor eget neque. Donec tristique nunc facilisis, dapibus libero
+                            ac</p>
+                        <a class="btn btn-default" href="single-blog.html">Read More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section> -->
+
+
+{% endblock %}

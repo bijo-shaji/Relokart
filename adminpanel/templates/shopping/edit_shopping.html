@@ -1,0 +1,238 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Relokart - Add Shopping</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}">
+        <i class="fa fa-home"></i> <span>Home</span>
+    </a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">
+        <i class="fa fa-shopping-cart"></i> <span>Shopping</span>
+    </span>
+</h2>
+{% endblock %}
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="row column1">
+        <div class="white_shd full margin_bottom_30">
+            <div class="full graph_head">
+                <div class="heading1 margin_0 d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">Edit Products - Shopping Cart</h2>
+
+                    {% if not request.user.is_authenticated %}
+                    <div class="alert alert-danger ml-3 mb-0">
+                        <strong>Alert:</strong>
+                        <span>User not verified. Please <a href="{% url 'adminpanel:admin_login' %}">Login</a></span>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form class="form-sample" method="POST" action="{% url 'adminpanel:update_shopping' item.id %}"
+                        enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label text-danger">Name</label>
+                                    <div class="col-sm-12 add-form">
+                                        <input type="text" name="name" class="form-control" value="{{ item.name }}"
+                                            placeholder="Enter the product full name (Eg: Gillette Mach3 Charcoal Shaving Razor for Men)"
+                                            required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p>Basic Details</p>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label text-danger">Category</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="category" value="{{ item.category }}"
+                                            placeholder="Enter category (e.g., Toothpaste, Soap etc.)" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Caption</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="text" class="form-control" name="caption" value="{{ item.caption }}"
+                                            placeholder="(Eg; Bestseller, New arrival etc.)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Items Left?</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="number" class="form-control" name="items_left" min="0"
+                                            placeholder="How many products left?" value="{{ item.items_left }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-4">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label text-danger">Price</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="number" class="form-control" min="0" step="1" name="price"
+                                            placeholder="Enter price of product" value="{{ item.price }}" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Rating</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="number" class="form-control" min="0" step="0.1" max="5"
+                                            name="rating" placeholder="Enter rating (x/5)" value="{{ item.rating }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Image File 1</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="file" class="form-control" name="image_1">
+                                        {% if item.image_1 %}
+                                        <a href="{{ item.image_1.url }}" target="_blank">
+                                            <img src="{{ item.image_1.url }}" class="white_shd-img mt-2" alt="Image">
+                                        </a>
+                                        {% else %}
+                                        <span>No image found</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Image File 2</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="file" class="form-control" name="image_2">
+                                        {% if item.image_2 %}
+                                        <a href="{{ item.image_2.url }}" target="_blank">
+                                            <img src="{{ item.image_2.url }}" class="white_shd-img mt-2" alt="Image">
+                                        </a>
+                                        {% else %}
+                                        <span>No image found</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Image File 3</label>
+                                    <div class="col-sm-9 add-form">
+                                        <input type="file" class="form-control" name="image_3">
+                                        {% if item.image_3 %}
+                                        <a href="{{ item.image_3.url }}" target="_blank">
+                                            <img src="{{ item.image_3.url }}" class="white_shd-img mt-2" alt="Image">
+                                        </a>
+                                        {% else %}
+                                        <span class="text-null">No image found</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Description</label>
+                            <div class="col-sm-12 add-form">
+                                <textarea name="description" class="form-control shopping_textarea"
+                                    placeholder="Provide a brief description of the product">{{ item.description }}</textarea>
+                            </div>
+                        </div>
+
+                        <!-- Hidden fields ie; Only for Developers -->
+                        {% if request.user.is_authenticated %}
+
+                        <div class="dash-admin___info" >
+                            <label class="dash-admin___label">1. user_name (Created by) -> </label>
+                            <input type="text" value="{{ request.user}}" name="get_username">
+
+                            <label class="dash-admin___label">2. user_role -> </label>
+                            <input type="text" name="get_user_role" value="admin">
+                        </div>
+                        <!-- Hidden fields ends -->
+
+
+                        <div class="row mt-3">
+                            <div class="col-md-6 offset-md-3">
+                                <div class="form-group row">
+                                    <div class="col-sm-12 add-form text-center">
+                                        <button type="submit" class="btn btn-primary"
+                                            onclick="return confirm('Are you sure you want to submit?')">
+                                            <span>Submit</span>
+                                        </button>
+                                        <button type="reset" class="btn btn-dark">Reset</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% else %}
+
+                        <i class="fa fa-exclamation-triangle text-danger"></i>
+                        <strong class="text-danger">You have to login first to submit values</strong>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6 offset-md-3">
+                                <div class="form-group row">
+                                    <div class="col-sm-12 add-form text-center">
+                                        <button type="submit" class="btn btn-primary" disabled>Submit</button>
+                                        <button type="reset" class="btn btn-dark" disabled>Reset</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const manufacturingDate = document.getElementById('manufacturing_date');
+        const expiryDate = document.getElementById('expiry_date');
+        const today = new Date().toISOString().split('T')[0];
+
+        manufacturingDate.max = today;
+        expiryDate.min = today;
+
+    });
+</script>
+
+{% endblock %}

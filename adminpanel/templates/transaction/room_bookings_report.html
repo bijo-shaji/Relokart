@@ -1,0 +1,61 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}
+<title>Room Bookings Report</title>
+{% endblock %}
+
+{% block header_content %}
+<h2 class="header_content">
+    <a href="{% url 'adminpanel:index' %}"><i class="fa fa-home"></i> <span>Home</span></a>
+    <span class="mx-1">&raquo;</span>
+    <span class="text-muted headcrumb">Room Bookings Report</span>
+</h2>
+{% endblock %}
+
+{% block page_content %}
+<div class="col-md-12">
+    <div class="white_shd full margin_bottom_30">
+        <div class="full graph_head">
+            <h2>Room Bookings Report</h2>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="alert alert-success text-center">
+                    <h3 class="mb-0">Total Rent Collected: <strong>₹{{ total_rent|floatformat:2 }}</strong></h3>
+                </div>
+
+                {% if rooms %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>User Name</th>
+                                <th>Room Name</th>
+                                <th>Room Rent</th>
+                                <th>Booked On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in rooms %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ r.user_name }}</td>
+                                <td>{{ r.room_name }}</td>
+                                <td>₹{{ r.room_rent|floatformat:2 }}</td>
+                                <td>{{ r.created_at|date:"d-m-Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">No room bookings found.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

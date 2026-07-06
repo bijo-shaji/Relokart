@@ -1,0 +1,206 @@
+{% extends 'userconfig/base.html' %}
+{% load static %}
+
+{% block title %}
+<title>{{ accommodation.name }}</title>
+{% endblock %}
+
+{% block content %}
+<div class="product-container">
+
+    <div class="image-gallery">
+
+        <div class="thumbnail-list">
+            <img src="{{ accommodation.image_1.url }}" alt="{{ accommodation.name }}" class="thumbnail">
+
+            {% if accommodation.image_2 %}
+            <img src="{{ accommodation.image_2.url }}" alt="{{ accommodation.name }}" class="thumbnail">
+            {% endif %}
+
+            {% if accommodation.image_3 %}
+            <img src="{{ accommodation.image_3.url }}" alt="{{ accommodation.name }}" class="thumbnail">
+            {% endif %}
+        </div>
+
+        <div class="main-image">
+            <img src="{{ accommodation.image_1.url }}" alt="{{ accommodation.name }}" id="mainDisplay">
+
+            <div class="owner__info">
+                <table>
+                    <tr>
+                        <th>Owner</th>
+                        <td>{{ accommodation.owner_name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Phone</th>
+                        <td>
+                            <a href="tel:{{ accommodation.contact }}">{{ accommodation.contact }}</a>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-details">
+        <div class="category-label">
+            <p><i class="fa fa-tags"></i> {{ accommodation.category }}</p>
+        </div>
+
+        <h1 class="product-title">{{ accommodation.name }}</h1>
+
+        <div class="product-info">
+            <span class="info-badge rating">★ {{ accommodation.rating }}/5</span>
+
+            <span class="info-badge stock"><i class="fa fa-map-marker"></i>&nbsp;{{ accommodation.location }}</span>
+
+            {% if accommodation.rooms %}
+            <span class="info-badge discount">
+                <i class="fa fa-home"></i>{{ accommodation.rooms }} rooms available</span>
+            {% endif %}
+        </div>
+
+        <p class="product-price">
+            <span>₹{{ accommodation.rent }}/day</span>
+        </p>
+
+        {% if not request.session.is_logged_in %}
+        <div class="delivery-address__check">
+            <span class="icon">⚠️</span>
+            <p>User not verified. Please Login.</p>
+        </div>
+        {% elif not current_user.address %}
+        <div class="delivery-address__check">
+            <span class="icon">⚠️</span>
+            <p>No delivery address provided. Please update your profile.</p>
+        </div>
+        {% endif %}
+
+        <form id="roomBookingForm" action="{% url 'userconfig:process_room_booking' accommodation.name %}" method="POST">
+            {% csrf_token %}
+
+            <div class="form-group mb-3">
+                <label for="checkin_date" class="form-label fw-bold">Check-in Date</label>
+                <input type="date" id="checkin_date" name="checkin_date" class="form-control" required>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="num_days" class="form-label fw-bold">Number of Days</label>
+                <input type="number" id="num_days" name="num_days" class="form-control" min="1" value="1" required>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label for="num_rooms" class="form-label fw-bold">No. of Rooms</label>
+                {% if accommodation.rooms and accommodation.rooms > 0 %}
+                <input type="number" id="num_rooms" name="num_rooms" class="form-control" min="1" max="{{ accommodation.rooms }}" value="1" required>
+                <small class="text-muted">Max available: {{ accommodation.rooms }}</small>
+                {% else %}
+                <input type="number" id="num_rooms" name="num_rooms" class="form-control" min="0" max="0" value="0" disabled>
+                <div class="alert alert-danger mt-2">No rooms available</div>
+                {% endif %}
+            </div>
+            <div class="alert alert-warning mt-3 mb-3 text-center">
+                Total Estimated Rent: 
+                <span class="fw-bold fs-4">₹<span id="calculated_total">{{ accommodation.rent }}</span></span>
+            </div>
+            
+            <input type="hidden" name="daily_rate" id="daily_rate_input" value="{{ accommodation.rent }}">
+            <input type="hidden" name="total_rent" id="total_rent_input" value="{{ accommodation.rent }}">
+            <input type="hidden" name="room_name" value="{{ accommodation.name }}">
+            
+            {% if current_user %}
+            <input type="hidden" value="{{ current_user.name }}" name="user_name">
+            <input type="hidden" value="{{ current_user.username }}" name="username">
+            <input type="hidden" value="{{ current_user.email }}" name="user_email">
+            <input type="hidden" value="{{ current_user.phone }}" name="user_contact">
+            <input type="hidden" value="{{ current_user.address }}" name="user_address">
+            {% endif %}
+            
+            <div class="submit-btn__container">
+                {% if request.session.is_logged_in %}
+                    {% if accommodation.rooms and accommodation.rooms > 0 %}
+                        <button type="submit" class="submit-btn" id="bookNowBtn">Book Now & Pay</button>
+                    {% else %}
+                        <button type="button" class="submit-btn btn-disabled" id="bookNowBtn" disabled>No rooms available</button>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'userconfig:login' %}?next={{ request.path }}" class="submit-btn" style="display:inline-block;text-decoration:none;text-align:center;">Login to Book</a>
+                {% endif %}
+            </div>
+
+        </form>
+        {% if accommodation.description %}
+        <div class="description text-justify">
+            <p>{{ accommodation.description }}</p>
+        </div>
+        {% endif %}
+
+        {% if accommodation.map_url %}
+        <div class="location__info-map">
+            <table>
+                <tr>
+                    <td>
+                        <iframe src="{{ accommodation.map_url }}" allowfullscreen="" loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkinInput = document.getElementById('checkin_date');
+    const daysInput = document.getElementById('num_days');
+    const roomsInput = document.getElementById('num_rooms');
+    const dailyRate = parseFloat(document.getElementById('daily_rate_input').value);
+        const totalDisplay = document.getElementById('calculated_total');
+        const totalRentInput = document.getElementById('total_rent_input');
+
+        // 1. Set current date as minimum and default
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const currentDate = `${yyyy}-${mm}-${dd}`;
+
+        checkinInput.min = currentDate;
+        checkinInput.value = currentDate; // Pre-selects today's date
+
+        function updateCalculation() {
+            let numDays = parseInt(daysInput.value) || 1;
+            let numRooms = parseInt(roomsInput.value) || 1;
+            
+            if (numDays < 1) {
+                daysInput.value = 1;
+                numDays = 1;
+            }
+            if (numRooms < 1) {
+                roomsInput.value = 1;
+                numRooms = 1;
+            }
+            if (numRooms > 10) {
+                roomsInput.value = 10;
+                numRooms = 10;
+            }
+
+            const total = (dailyRate * numDays * numRooms).toFixed(2);
+
+            // Update display elements and the hidden form input
+            totalDisplay.textContent = total;
+            totalRentInput.value = total;
+        }
+
+        // Attach listeners to recalculate on change
+        daysInput.addEventListener('input', updateCalculation);
+        roomsInput.addEventListener('input', updateCalculation);
+        
+        // Initial calculation on load
+        updateCalculation(); 
+    });
+</script>
+{% endblock %}
